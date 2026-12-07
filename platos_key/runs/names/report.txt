@@ -1,0 +1,141 @@
+Named entities (section 28): logit distillation is cmse; points, 95% entity bootstrap
+== fewshot, the 8B knows: 973 listed, 968 unlisted items
+   base  accuracy listed  40.4%  unlisted  41.6%
+   ce    accuracy listed  43.9%  unlisted  44.2%
+   key   accuracy listed  42.3%  unlisted  42.1%
+   cmse  accuracy listed  44.2%  unlisted  44.8%
+   key - ce: listed minus unlisted   +0.5 [ -1.6,  +2.8]
+   cmse - ce: listed minus unlisted   -0.3 [ -1.5,  +1.0]
+   key - cmse: listed minus unlisted   +0.8 [ -1.3,  +2.9]
+   ce - base: listed   +3.6 [ +1.7,  +5.5]  unlisted   +2.6 [ +0.7,  +4.5]
+   key - base: listed   +2.0 [ -0.1,  +4.1]  unlisted   +0.4 [ -1.6,  +2.4]
+   cmse - base: listed   +3.8 [ +1.9,  +5.7]  unlisted   +3.1 [ +1.3,  +4.9]
+   key - ce: listed   -1.6 [ -3.3,  +0.1]  unlisted   -2.1 [ -3.4,  -0.9]
+   cmse - ce: listed   +0.3 [ -0.7,  +1.4]  unlisted   +0.6 [ -0.1,  +1.2]
+== fewshot, all: 2621 listed, 2539 unlisted items
+   base  accuracy listed  16.3%  unlisted  17.2%
+   ce    accuracy listed  18.2%  unlisted  19.1%
+   key   accuracy listed  17.6%  unlisted  18.1%
+   cmse  accuracy listed  18.4%  unlisted  19.3%
+   key - ce: listed minus unlisted   +0.4 [ -0.4,  +1.3]
+   cmse - ce: listed minus unlisted   +0.0 [ -0.5,  +0.5]
+   key - cmse: listed minus unlisted   +0.4 [ -0.4,  +1.3]
+   ce - base: listed   +1.9 [ +1.1,  +2.7]  unlisted   +1.9 [ +1.1,  +2.8]
+   key - base: listed   +1.3 [ +0.5,  +2.2]  unlisted   +0.9 [ +0.0,  +1.8]
+   cmse - base: listed   +2.1 [ +1.3,  +3.0]  unlisted   +2.1 [ +1.3,  +2.9]
+   key - ce: listed   -0.6 [ -1.2,  +0.1]  unlisted   -1.0 [ -1.6,  -0.5]
+   cmse - ce: listed   +0.2 [ -0.2,  +0.6]  unlisted   +0.2 [ -0.1,  +0.5]
+== fewshot, the base misses, the 8B knows: 483 listed, 481 unlisted items
+   base  accuracy listed   3.1%  unlisted   3.1%
+   ce    accuracy listed  10.8%  unlisted   8.4%
+   key   accuracy listed  11.2%  unlisted   8.9%
+   cmse  accuracy listed  10.8%  unlisted   8.9%
+   key - ce: listed minus unlisted   -0.1 [ -2.5,  +2.4]
+   cmse - ce: listed minus unlisted   -0.5 [ -2.0,  +1.0]
+   key - cmse: listed minus unlisted   +0.4 [ -1.9,  +2.8]
+   ce - base: listed   +7.7 [ +5.4, +10.1]  unlisted   +5.3 [ +3.2,  +7.2]
+   key - base: listed   +8.1 [ +5.7, +10.5]  unlisted   +5.8 [ +3.6,  +7.7]
+   cmse - base: listed   +7.7 [ +5.4, +10.1]  unlisted   +5.8 [ +3.7,  +7.8]
+   key - ce: listed   +0.4 [ -1.6,  +2.3]  unlisted   +0.5 [ -0.9,  +1.7]
+   cmse - ce: listed   +0.0 [ -1.3,  +1.3]  unlisted   +0.5 [ -0.3,  +1.3]
+== fewshot, the 8B knows, name in no training row: 816 listed, 813 unlisted items
+   base  accuracy listed  39.7%  unlisted  42.4%
+   ce    accuracy listed  42.9%  unlisted  45.6%
+   key   accuracy listed  42.5%  unlisted  43.3%
+   cmse  accuracy listed  43.7%  unlisted  46.0%
+   key - ce: listed minus unlisted   +1.9 [ -0.4,  +4.1]
+   cmse - ce: listed minus unlisted   +0.4 [ -1.0,  +1.8]
+   key - cmse: listed minus unlisted   +1.5 [ -0.7,  +3.8]
+   ce - base: listed   +3.1 [ +1.1,  +5.2]  unlisted   +3.2 [ +1.3,  +5.3]
+   key - base: listed   +2.7 [ +0.4,  +5.1]  unlisted   +0.9 [ -1.4,  +3.2]
+   cmse - base: listed   +3.9 [ +1.9,  +6.0]  unlisted   +3.6 [ +1.7,  +5.7]
+   key - ce: listed   -0.4 [ -2.2,  +1.4]  unlisted   -2.3 [ -3.8,  -0.8]
+   cmse - ce: listed   +0.8 [ -0.3,  +1.9]  unlisted   +0.4 [ -0.4,  +1.2]
+== fewshot, the base and the 8B know: 398 listed, 411 unlisted items
+   base  accuracy listed  86.4%  unlisted  87.4%
+   ce    accuracy listed  84.3%  unlisted  85.7%
+   key   accuracy listed  79.2%  unlisted  80.3%
+   cmse  accuracy listed  83.8%  unlisted  86.1%
+   key - ce: listed minus unlisted   +0.4 [ -3.4,  +4.1]
+   cmse - ce: listed minus unlisted   -0.7 [ -2.8,  +1.3]
+   key - cmse: listed minus unlisted   +1.2 [ -2.6,  +4.8]
+   ce - base: listed   -2.2 [ -5.1,  +0.8]  unlisted   -1.7 [ -4.7,  +1.3]
+   key - base: listed   -7.2 [-10.6,  -3.9]  unlisted   -7.1 [-10.6,  -3.7]
+   cmse - base: listed   -2.6 [ -5.5,  +0.3]  unlisted   -1.4 [ -4.2,  +1.6]
+   key - ce: listed   -5.0 [ -7.9,  -2.1]  unlisted   -5.4 [ -7.9,  -3.0]
+   cmse - ce: listed   -0.4 [ -2.2,  +1.4]  unlisted   +0.3 [ -0.7,  +1.5]
+== zeroshot, the 8B knows: 973 listed, 968 unlisted items
+   base  accuracy listed  15.3%  unlisted  16.1%
+   ce    accuracy listed  31.1%  unlisted  31.7%
+   key   accuracy listed  32.4%  unlisted  28.9%
+   cmse  accuracy listed  32.1%  unlisted  31.8%
+   key - ce: listed minus unlisted   +4.1 [ +2.1,  +6.2]
+   cmse - ce: listed minus unlisted   +0.9 [ -0.4,  +2.1]
+   key - cmse: listed minus unlisted   +3.2 [ +1.2,  +5.2]
+   ce - base: listed  +15.8 [+13.9, +17.8]  unlisted  +15.6 [+13.6, +17.6]
+   key - base: listed  +17.1 [+15.2, +19.1]  unlisted  +12.8 [+10.9, +14.7]
+   cmse - base: listed  +16.8 [+14.9, +18.8]  unlisted  +15.7 [+13.7, +17.7]
+   key - ce: listed   +1.3 [ -0.1,  +2.7]  unlisted   -2.8 [ -4.3,  -1.5]
+   cmse - ce: listed   +1.0 [ -0.0,  +2.0]  unlisted   +0.1 [ -0.5,  +0.8]
+== zeroshot, all: 2621 listed, 2539 unlisted items
+   base  accuracy listed   6.1%  unlisted   6.6%
+   ce    accuracy listed  13.1%  unlisted  13.7%
+   key   accuracy listed  13.7%  unlisted  12.8%
+   cmse  accuracy listed  13.4%  unlisted  13.7%
+   key - ce: listed minus unlisted   +1.4 [ +0.6,  +2.3]
+   cmse - ce: listed minus unlisted   +0.3 [ -0.2,  +0.8]
+   key - cmse: listed minus unlisted   +1.1 [ +0.3,  +2.0]
+   ce - base: listed   +7.0 [ +6.2,  +7.9]  unlisted   +7.0 [ +6.1,  +8.0]
+   key - base: listed   +7.6 [ +6.7,  +8.5]  unlisted   +6.2 [ +5.3,  +7.0]
+   cmse - base: listed   +7.3 [ +6.5,  +8.2]  unlisted   +7.1 [ +6.2,  +8.0]
+   key - ce: listed   +0.6 [ -0.0,  +1.1]  unlisted   -0.9 [ -1.5,  -0.3]
+   cmse - ce: listed   +0.3 [ -0.1,  +0.7]  unlisted   +0.0 [ -0.2,  +0.3]
+== zeroshot, the base misses, the 8B knows: 483 listed, 481 unlisted items
+   base  accuracy listed   1.4%  unlisted   1.9%
+   ce    accuracy listed   9.0%  unlisted   8.1%
+   key   accuracy listed  11.0%  unlisted   7.6%
+   cmse  accuracy listed  10.5%  unlisted   8.1%
+   key - ce: listed minus unlisted   +2.4 [ +0.1,  +4.5]
+   cmse - ce: listed minus unlisted   +1.4 [ +0.1,  +2.7]
+   key - cmse: listed minus unlisted   +1.0 [ -1.3,  +3.1]
+   ce - base: listed   +7.7 [ +5.7,  +9.6]  unlisted   +6.2 [ +4.3,  +7.9]
+   key - base: listed   +9.6 [ +7.3, +11.8]  unlisted   +5.7 [ +3.8,  +7.4]
+   cmse - base: listed   +9.1 [ +6.9, +11.3]  unlisted   +6.2 [ +4.3,  +8.0]
+   key - ce: listed   +1.9 [ +0.1,  +3.7]  unlisted   -0.5 [ -1.8,  +0.8]
+   cmse - ce: listed   +1.4 [ +0.3,  +2.5]  unlisted   -0.0 [ -0.7,  +0.8]
+== zeroshot, the 8B knows, name in no training row: 816 listed, 813 unlisted items
+   base  accuracy listed  14.5%  unlisted  16.2%
+   ce    accuracy listed  31.2%  unlisted  32.4%
+   key   accuracy listed  32.7%  unlisted  29.2%
+   cmse  accuracy listed  32.4%  unlisted  32.5%
+   key - ce: listed minus unlisted   +4.8 [ +2.6,  +7.0]
+   cmse - ce: listed minus unlisted   +1.2 [ -0.1,  +2.5]
+   key - cmse: listed minus unlisted   +3.6 [ +1.3,  +5.9]
+   ce - base: listed  +16.7 [+14.6, +18.8]  unlisted  +16.2 [+14.0, +18.4]
+   key - base: listed  +18.2 [+16.0, +20.4]  unlisted  +13.0 [+10.8, +15.2]
+   cmse - base: listed  +17.9 [+15.7, +20.2]  unlisted  +16.3 [+14.0, +18.6]
+   key - ce: listed   +1.5 [ -0.2,  +3.1]  unlisted   -3.3 [ -4.8,  -1.7]
+   cmse - ce: listed   +1.2 [ +0.2,  +2.4]  unlisted   +0.0 [ -0.7,  +0.8]
+== zeroshot, the base and the 8B know: 398 listed, 411 unlisted items
+   base  accuracy listed  32.6%  unlisted  33.3%
+   ce    accuracy listed  57.5%  unlisted  58.7%
+   key   accuracy listed  57.3%  unlisted  53.8%
+   cmse  accuracy listed  57.2%  unlisted  59.0%
+   key - ce: listed minus unlisted   +4.7 [ +1.0,  +8.2]
+   cmse - ce: listed minus unlisted   -0.7 [ -2.7,  +1.4]
+   key - cmse: listed minus unlisted   +5.4 [ +1.6,  +9.1]
+   ce - base: listed  +25.0 [+21.7, +28.5]  unlisted  +25.5 [+22.1, +29.1]
+   key - base: listed  +24.7 [+21.2, +28.1]  unlisted  +20.5 [+17.0, +24.0]
+   cmse - base: listed  +24.6 [+21.4, +28.2]  unlisted  +25.8 [+22.4, +29.4]
+   key - ce: listed   -0.3 [ -2.7,  +2.1]  unlisted   -4.9 [ -7.6,  -2.3]
+   cmse - ce: listed   -0.3 [ -2.2,  +1.4]  unlisted   +0.3 [ -0.7,  +1.5]
+== General panel
+   ce - base: mean +1.1  arc_easy +3.0  arc_challenge +3.2  hellaswag +1.9  winogrande +1.1  mmlu -1.5  triviaqa -1.1
+   key - base: mean +1.1  arc_easy +3.2  arc_challenge +2.6  hellaswag +2.0  winogrande +2.0  mmlu -1.2  triviaqa -2.3
+   cmse - base: mean +1.1  arc_easy +3.0  arc_challenge +2.9  hellaswag +1.7  winogrande +1.7  mmlu -1.8  triviaqa -0.9
+   key - ce: mean -0.1  arc_easy +0.2  arc_challenge -0.6  hellaswag +0.1  winogrande +0.9  mmlu +0.2  triviaqa -1.2
+   cmse - ce: mean -0.0  arc_easy +0.0  arc_challenge -0.3  hellaswag -0.2  winogrande +0.6  mmlu -0.3  triviaqa +0.2
+   base: empty answers {'names-confirm': 0.0018087855297157622, 'key-eval': 0.002418851435705368, 'key-eval-fresh': 0.004993757802746567, 'dev': 0.0015607031378347298, 'triviaqa': 0.0}
+   ce: empty answers {'names-confirm': 0.0, 'key-eval': 0.0, 'key-eval-fresh': 0.0, 'dev': 0.0, 'triviaqa': 0.0}
+   key: empty answers {'names-confirm': 0.0, 'key-eval': 0.0, 'key-eval-fresh': 7.802746566791511e-05, 'dev': 0.0, 'triviaqa': 0.0005}
+   cmse: empty answers {'names-confirm': 0.0, 'key-eval': 0.0, 'key-eval-fresh': 0.0, 'triviaqa': 0.0}

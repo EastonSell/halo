@@ -1,0 +1,44 @@
+{
+ "seed": 20261207,
+ "sha256": {
+  "train.jsonl": "6308b3db21f6267e7d007d0d9e9c0a6a21f1c243fb54dd00ff726d2bd3fe5f20",
+  "align-rows-raw.jsonl": "2e6c3ef7c410fa596b875c8a4a08036f9b5602b064b9a2b9d1656cf214560722",
+  "confirm.jsonl": "e0bc16c87e73a648cfe891e8049ad2ab4a99aa0aeec937f1ab0ec968ac52e3c0"
+ },
+ "train_rows": {
+  "sentence": 64464,
+  "replay": 35000,
+  "paragraph": 1246
+ },
+ "web_rows_dropped_for_a_protected_fact": 319,
+ "heldout_facts": 5641,
+ "dropped": {
+  "entity named in a fact row": 381,
+  "facts stated in a training row": 68
+ },
+ "align_rows": {
+  "original": 3996,
+  "new": 8236,
+  "new_names": 2059
+ },
+ "items": {
+  "listed": 2621,
+  "unlisted": 2539
+ },
+ "entities": {
+  "listed": 2064,
+  "unlisted": 2065
+ },
+ "teacher_knows": {
+  "listed": 973,
+  "unlisted": 968
+ },
+ "base_misses_teacher_knows": {
+  "listed": 483,
+  "unlisted": 481
+ },
+ "name_in_web_rows": {
+  "listed": 332,
+  "unlisted": 346
+ }
+}

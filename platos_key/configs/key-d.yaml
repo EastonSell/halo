@@ -1,0 +1,41 @@
+# Key-alignment experiment, arm d: the Plato's Key vector loss alone. No fact rows: 40k short FineWeb-Edu replay rows
+# (pk.replay --words 40) carry the LM loss, 16 per step for 2344 steps, so the vector loss gets exactly arm b's draws
+# (32 aligned-name rows per step). Gold CE only (distill_alpha 0); map from pk.keymap.
+
+model_name_or_path: Qwen/Qwen3-1.7B-Base
+teacher_model: Qwen/Qwen3-8B-Base
+distill_loss: kl_divergence
+distill_temperature: 1.0
+distill_alpha: 0.0
+dataset: platos_key/data/train/replay40k-only.jsonl
+test_size: 0.01
+chat_template: "{% for m in messages %}{{ m['content'] }}{% endfor %}{{ eos_token }}"
+force_chat_template: true
+train_on_completions_only: false
+max_length: 256
+per_device_train_batch_size: 16
+per_device_eval_batch_size: 64
+gradient_accumulation_steps: 1
+max_steps: 2344
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.03
+weight_decay: 0.0
+gradient_checkpointing: true
+output_dir: checkpoints/key-d
+save_strategy: steps
+save_steps: 2344
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 10
+logging_first_step: true
+report_to: none
+run_name: key-d
+seed: 0
+remove_unused_columns: false
+attn_implementation: sdpa
+key_alignment_weight: 1.0
+key_alignment_map: /mnt/halo/key/map-pk.pt
+key_alignment_dataset: /mnt/halo/key/align-rows.jsonl
+key_alignment_batch_size: 32

@@ -1,0 +1,19 @@
+{
+ "dev": {
+  "rows": 2000,
+  "sha256": "d6ef3f291088d9092a4fc42bd90905370e354f38c049e88d2dfa0b794507dfea"
+ },
+ "stress-pool": {
+  "rows": 3000,
+  "sha256": "19e0c2cf5e8d33b6c77ae14a9978ee14295c4988723db2ae82719b747220e51b"
+ },
+ "confirm": {
+  "rows": 2000,
+  "sha256": "1cb25707d534ea52f65f08da741dd67545e483fe14a827f73d2b5b724af0a742"
+ },
+ "stress": {
+  "rows": 152,
+  "of": 3000,
+  "sha256": "5c439af45eafcf5b1adfe720877e8e89e5625b2de1b3d603cdd58855067d8fb3"
+ }
+}

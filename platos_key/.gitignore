@@ -1,0 +1,23 @@
+# Large or regenerable outputs: rotation maps are ~12 MB (competition limit is 10 MB per file).
+*.pt
+__pycache__/
+*.pyc
+runs/quick/
+adapter-*/
+# Generated data is published as Hugging Face datasets, not committed: rebuild with pk.wikidata,
+# pk.catalogue, pk.evalset and pk.traindata. Only the small summaries stay in git.
+data/wikidata/raw/
+data/wikidata/facts.jsonl
+data/catalogue/facts.jsonl
+data/train/
+data/eval/
+runs/knowledge-*/labels.jsonl
+runs/*.log
+# Raw per-item eval and panel outputs (about 1 MB each); summaries are committed instead
+runs/eval/
+runs/general/
+# Key-alignment experiment data and maps (pk.keymap, pk.keyexp)
+data/key/
+# Arm E's generated text (pk.teachertext generate, ~5 MB); its leak audit is committed
+runs/teacher-text/rows.jsonl
+data/names/

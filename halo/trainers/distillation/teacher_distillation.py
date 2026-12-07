@@ -47,9 +47,19 @@ from halo.trainers.distillation.divergences import (
     token_divergence_and_cross_entropy,
     uses_hard_labels,
 )
+from halo.trainers.distillation.key_alignment import (
+    KeyAlignmentTargets,
+    append_alignment_rows,
+    build_key_alignment_targets,
+    draw_key_alignment_rows,
+    key_alignment_loss,
+    last_token_states,
+    load_key_alignment_map,
+    load_key_alignment_targets,
+    verify_key_alignment_map,
+)
 from halo.trainers.distributed_trainer import DistributedTrainerMixin
 from halo.trainers.full_logits_memory import LogitsWidth, warn_if_full_logits_large
-from halo.trainers.head_projection import HeadProjector
 from halo.trainers.hidden_state_forward import (
     HiddenStateForwardMixin,
     ProjectedModel,
@@ -67,7 +77,7 @@ _FULL_LOGITS_PLANES = 3
 @dataclass(frozen=True)
 class _ChunkedLossModules:
     student: ProjectedModel
-    teacher: ProjectedModel
+    teacher: ProjectedModel | None
 
 
 def require_distill_loss(args: TeacherDistillationConfig) -> Callable:
@@ -99,11 +109,17 @@ class DistributedTeacherDistillationTrainer(
     HiddenStateForwardMixin, StoredMetricsMixin, DistributedTrainerMixin, Trainer
 ):
     """Loss is ``distill_alpha * L_distill + (1 - distill_alpha) * L_clm``, each term one mean over the micro-batch's
-    supervised tokens. The teacher is not parallelized and runs no-grad."""
+    supervised tokens, plus ``key_alignment_weight * L_key`` in training. The teacher is not parallelized and runs
+    no-grad, and at ``distill_alpha == 0`` it runs on no batch: nothing else reads its logits. With precomputed
+    alignment targets there it is not loaded at all."""
 
     _tag_names = ["trl", "distillation", "knowledge-distillation"]
     LOSS_IS_OWN_MEAN = True
     _chunked_loss_modules: _ChunkedLossModules | None = None
+    _key_alignment: KeyAlignmentTargets | None = None
+    # The optimizer step the last alignment draw fell in, and its draws so far: each draw's rows are keyed on both.
+    _key_alignment_step: int = -1
+    _key_alignment_draw: int = 0
     # Quantization-aware distillation: the student loads through the SFT loader, which applies lowp; the teacher loads
     # frozen through a path that never does, and the constructor refuses one that holds a converted module.
     SUPPORTS_LOWP_PRECISION = True
@@ -142,7 +158,14 @@ class DistributedTeacherDistillationTrainer(
         if processing_class is None:
             raise ValueError("processing_class (tokenizer) must be provided")
 
-        if isinstance(teacher_model, str):
+        if teacher_model is None:
+            if args is None or args.uses_teacher:
+                raise ValueError(
+                    "teacher_model is None, and this run reads the teacher: distill_alpha > 0, or key alignment with "
+                    "no key_alignment_targets file. Pass the loaded teacher, or set distill_alpha: 0 with "
+                    "precomputed key_alignment_targets."
+                )
+        elif isinstance(teacher_model, str):
             raise TypeError(
                 "teacher_model must be an already-loaded module. The frozen teacher is loaded by the "
                 "caller through load_frozen_auxiliary_model (scripts/training/distillation/"
@@ -152,14 +175,15 @@ class DistributedTeacherDistillationTrainer(
             )
         # Read off the load's stamp, not the tensors: a checkpoint trained without sinks holds them at the
         # neutralized value and is a faithful teacher under a live policy.
-        if stamped_sinks_policy(teacher_model) is SinksPolicy.NEUTRALIZED:
+        elif stamped_sinks_policy(teacher_model) is SinksPolicy.NEUTRALIZED:
             raise ValueError(
                 f"The GptOss teacher was loaded with its attention sinks neutralized (reset_sinks=True), and "
                 f"{NEUTRALIZED_TEACHER_SINKS_COST}, so the student would fit a degenerate target. Load the teacher with "
                 f"reset_sinks=False (load_frozen_auxiliary_model), on a sink-carrying attention implementation "
                 f"({SINK_CARRYING_ATTN_HINT})."
             )
-        reject_lowp_teacher(teacher_model)
+        else:
+            reject_lowp_teacher(teacher_model)
         if isinstance(student_model, str) and parallelism_config is not None and parallelism_config.lowp.enabled:
             raise ValueError(
                 f"student_model is a path ({student_model!r}), and the trainer loads a path without "
@@ -205,15 +229,92 @@ class DistributedTeacherDistillationTrainer(
         self.model.add_model_tags(self._tag_names)
 
         self._configure_distributed_modes()
-        self._vocab_width, device = place_frozen_scorer(
-            self.teacher_model, self.model, resolve_tokenizer(self.processing_class), teacher_tokenizer
-        )
+        if self.teacher_model is None:
+            # No compared width: the cross-entropy spans the student's whole row, as SFT's does.
+            self._vocab_width, device = None, self.accelerator.device
+        else:
+            self._vocab_width, device = place_frozen_scorer(
+                self.teacher_model, self.model, resolve_tokenizer(self.processing_class), teacher_tokenizer
+            )
+            if is_global_main_process():
+                logger.info(f"Teacher model moved to {device} and set to eval mode")
         reject_topk_covering_vocab(self.args.distill_topk, self._vocab_width, self.model)
         if self.args.use_chunked_distillation_loss:
             self._reject_unchunkable_loss()
         self._warn_if_full_logits_large()
+        if self.args.key_alignment_weight > 0:
+            self._key_alignment = self._build_key_alignment(teacher_tokenizer, device)
+
+    def _build_key_alignment(self, teacher_tokenizer, device: torch.device) -> KeyAlignmentTargets:
+        """Refuses more than one process: the alignment rows' forward, a second one or the micro-batch's own, is
+        verified by no test under a data-parallel wrapper's gradient reduction."""
+        if self.args.world_size > 1:
+            raise ValueError(
+                f"key_alignment_weight > 0 runs on one process, and this run has {self.args.world_size}. The "
+                f"alignment rows' student forward is unverified under data parallelism. Launch with python on one "
+                f"GPU, or set key_alignment_weight: 0."
+            )
+        student_config = self.accelerator.unwrap_model(self.model).config
+        if self.args.key_alignment_targets:
+            alignment = load_key_alignment_targets(
+                self.args.key_alignment_targets,
+                dataset=self.args.key_alignment_dataset,
+                key_map=self.args.key_alignment_map,
+                student_model=student_config.name_or_path,
+                student_tokenizer=resolve_tokenizer(self.processing_class),
+                student_config=student_config.get_text_config(),
+            )
+            if is_global_main_process():
+                logger.info(
+                    f"Key alignment: {len(alignment.student_rows)} precomputed {alignment.kind} targets from "
+                    f"{self.args.key_alignment_targets}, student layer {alignment.student_layer}, target spread "
+                    f"{alignment.spread:.4g}"
+                )
+            return alignment
+        key_map = load_key_alignment_map(self.args.key_alignment_map)
+        verify_key_alignment_map(
+            key_map,
+            student_config=student_config.get_text_config(),
+            teacher_config=self.teacher_model.config.get_text_config(),
+        )
+        alignment = build_key_alignment_targets(
+            self.args.key_alignment_dataset,
+            key_map,
+            teacher=self.teacher_model,
+            teacher_tokenizer=teacher_tokenizer,
+            student_tokenizer=resolve_tokenizer(self.processing_class),
+            device=device,
+        )
         if is_global_main_process():
-            logger.info(f"Teacher model moved to {device} and set to eval mode")
+            logger.info(
+                f"Key alignment: {len(alignment.student_rows)} rows, teacher layer {key_map.teacher_layer} -> "
+                f"student layer {key_map.student_layer}, target spread {alignment.spread:.4g}"
+            )
+        return alignment
+
+    def _draw_key_alignment_rows(self) -> torch.Tensor:
+        """``key_alignment_batch_size`` row indices drawn with replacement, the next draw of this optimizer step."""
+        step = self.state.global_step
+        self._key_alignment_draw = self._key_alignment_draw + 1 if step == self._key_alignment_step else 0
+        self._key_alignment_step = step
+        return draw_key_alignment_rows(
+            len(self._key_alignment.student_rows),
+            self.args.key_alignment_batch_size,
+            seed=self.args.seed,
+            step=step,
+            draw=self._key_alignment_draw,
+        )
+
+    def _key_alignment_term(self, model: nn.Module) -> torch.Tensor:
+        """The key-alignment loss on drawn rows, from a second student forward."""
+        alignment = self._key_alignment
+        drawn = self._draw_key_alignment_rows()
+        device = self.accelerator.device
+        with peft_bf16_autocast(self._peft_has_been_casted_to_bf16, device):
+            states = last_token_states(
+                model, [alignment.student_rows[row] for row in drawn], alignment.student_layer, device
+            )
+        return key_alignment_loss(states, alignment.targets[drawn].to(device), alignment.spread)
 
     def _reject_unchunkable_loss(self) -> None:
         """Raise where ``use_chunked_distillation_loss`` cannot reproduce the full-logits loss, before the first step.
@@ -232,6 +333,7 @@ class DistributedTeacherDistillationTrainer(
         vocab = max(
             model.config.get_text_config().vocab_size
             for model in (self.accelerator.unwrap_model(self.model), self.teacher_model)
+            if model is not None
         )
         warn_if_full_logits_large(
             args,
@@ -249,7 +351,7 @@ class DistributedTeacherDistillationTrainer(
         if self._chunked_loss_modules is None:
             self._chunked_loss_modules = _ChunkedLossModules(
                 student=self._resolve_projected_model(self.model),
-                teacher=self._resolve_projected_model(self.teacher_model),
+                teacher=None if self.teacher_model is None else self._resolve_projected_model(self.teacher_model),
             )
         return self._chunked_loss_modules
 
@@ -269,7 +371,21 @@ class DistributedTeacherDistillationTrainer(
         supervised[real_rows:] = False
 
         model_inputs = logits_forward_inputs(inputs)
-        if self.args.use_chunked_distillation_loss:
+        alignment_loss = None
+        single_pass = self._key_alignment is not None and self.args.key_alignment_single_pass and self.model.training
+        if single_pass:
+            student_outputs, token_cross_entropy, alignment_loss = self._single_pass_loss_terms(
+                model, model_inputs, hard_labels
+            )
+            distillation_loss = gate = None
+        elif self.args.distill_alpha == 0:
+            student_outputs, token_cross_entropy = self._student_only_loss_terms(
+                model, model_inputs, hard_labels, supervised
+            )
+            if self.args.use_chunked_distillation_loss:
+                supervised = torch.ones_like(token_cross_entropy, dtype=torch.bool)
+            distillation_loss = gate = None
+        elif self.args.use_chunked_distillation_loss:
             student_outputs = CausalLMOutputWithPast()
             distillation_loss, token_cross_entropy, gate = self._projected_loss_terms(
                 model, model_inputs, hard_labels, supervised
@@ -281,24 +397,67 @@ class DistributedTeacherDistillationTrainer(
                 model, model_inputs, hard_labels
             )
         metrics = {}
-
-        if self.args.apply_hard_labels:
-            distillation_loss = gate * distillation_loss
-            metrics["distillation_coef"] = pooled_token_mean(gate, supervised)
-
-        distillation_loss = pooled_token_mean(distillation_loss, supervised)
         sft_loss = pooled_token_mean(token_cross_entropy, supervised)
+        if distillation_loss is None:
+            loss = sft_loss
+        else:
+            if self.args.apply_hard_labels:
+                distillation_loss = gate * distillation_loss
+                metrics["distillation_coef"] = pooled_token_mean(gate, supervised)
+            distillation_loss = pooled_token_mean(distillation_loss, supervised)
+            metrics["distillation_loss"] = distillation_loss.detach()
+            loss = self.args.distill_alpha * distillation_loss
+            if self.args.distill_alpha != 1.0:
+                loss = loss + (1 - self.args.distill_alpha) * sft_loss
+        if self._key_alignment is not None and self.model.training:
+            if alignment_loss is None:
+                alignment_loss = self._key_alignment_term(model)
+            loss = loss + self.args.key_alignment_weight * alignment_loss
+            metrics["key_alignment_loss"] = alignment_loss.detach()
 
-        loss = self.args.distill_alpha * distillation_loss
-        if self.args.distill_alpha != 1.0:
-            loss = loss + (1 - self.args.distill_alpha) * sft_loss
-
-        metrics.update(distillation_loss=distillation_loss.detach(), sft_loss=sft_loss.detach())
+        metrics["sft_loss"] = sft_loss.detach()
         self.store_batch_metrics(metrics, "train" if self.model.training else "eval", real_rows)
 
         if return_outputs:
             return loss, student_outputs
         return loss
+
+    def _student_only_loss_terms(self, model, model_inputs, hard_labels, supervised):
+        """``(student outputs, cross-entropy)`` with no teacher forward, for ``distill_alpha == 0``: per position on the
+        full-logits path, per supervised position on the chunked one."""
+        if self.args.use_chunked_distillation_loss:
+            _, cross_entropy, _ = self._projected_loss_terms(model, model_inputs, hard_labels, supervised)
+            return CausalLMOutputWithPast(), cross_entropy
+        with peft_bf16_autocast(self._peft_has_been_casted_to_bf16, self.accelerator.device):
+            student_outputs = model(**model_inputs)
+        student_logits = student_outputs.logits[..., :-1, : self._vocab_width]
+        return student_outputs, shifted_token_cross_entropy(student_logits, hard_labels)
+
+    def _single_pass_loss_terms(self, model, model_inputs, hard_labels):
+        """``(student outputs, cross-entropy, key-alignment loss)`` from one student forward over the micro-batch with
+        the drawn alignment rows appended below it. The appended rows take no cross-entropy, and the micro-batch's rows
+        keep their logits and labels; the outputs cover every row."""
+        unsupported = model_inputs.keys() - {"input_ids", "attention_mask", "use_cache"}
+        if unsupported:
+            raise ValueError(
+                f"key_alignment_single_pass appends rows to input_ids and attention_mask only, and this batch also "
+                f"carries {sorted(unsupported)}. Set key_alignment_single_pass: false for these rows."
+            )
+        alignment = self._key_alignment
+        drawn = self._draw_key_alignment_rows()
+        rows, length = model_inputs["input_ids"].shape
+        input_ids, attention_mask, last = append_alignment_rows(
+            model_inputs["input_ids"], model_inputs["attention_mask"], [alignment.student_rows[row] for row in drawn]
+        )
+        with peft_bf16_autocast(self._peft_has_been_casted_to_bf16, self.accelerator.device):
+            student_outputs = model(
+                input_ids=input_ids, attention_mask=attention_mask, use_cache=False, output_hidden_states=True
+            )
+        appended = torch.arange(rows, rows + len(drawn), device=last.device)
+        states = student_outputs.hidden_states[alignment.student_layer][appended, last]
+        alignment_loss = key_alignment_loss(states, alignment.targets[drawn].to(states.device), alignment.spread)
+        student_logits = student_outputs.logits[:rows, : length - 1, : self._vocab_width]
+        return student_outputs, shifted_token_cross_entropy(student_logits, hard_labels), alignment_loss
 
     def _full_logits_loss_terms(self, model, model_inputs, hard_labels):
         """``(student outputs, distillation, cross-entropy, gate or None)`` per position, from both models' full
@@ -336,15 +495,20 @@ class DistributedTeacherDistillationTrainer(
         # One host read of the mask: integer positions keep every later selection, and its backward, off the host.
         rows, columns = supervised.nonzero().unbind(-1)
         positions = rows * (supervised.size(1) + 1) + columns
-        with torch.no_grad():
-            teacher_hidden = modules.teacher.backbone(**model_inputs).last_hidden_state
-            teacher_head = modules.teacher.head.projector(self._vocab_width)
-            teacher_rows = teacher_head.head_inputs_at(teacher_hidden, positions)
+        targets = []
+        if self.args.distill_alpha != 0:
+            with torch.no_grad():
+                teacher_hidden = modules.teacher.backbone(**model_inputs).last_hidden_state
+                teacher_head = modules.teacher.head.projector(self._vocab_width)
+                teacher_rows = teacher_head.head_inputs_at(teacher_hidden, positions)
+            targets.append(
+                ProjectedTarget(
+                    self.distillation_loss_fn, teacher_head.project, teacher_rows, gates=self.args.apply_hard_labels
+                )
+            )
         unwrapped = self.accelerator.unwrap_model(model)
         # The teacher's tensors ride in a closure: as forward arguments FSDP2 would cast them to the student's dtype.
-        student_terms = functools.partial(
-            self._projected_student_terms, teacher_head=teacher_head, teacher_rows=teacher_rows
-        )
+        student_terms = functools.partial(self._projected_student_terms, targets=targets)
         # Keyword arguments only: the wrapper's forward pre-hooks read the batch, the no-image refusal included.
         terms = self._chunked_forward_redirection(
             model,
@@ -354,6 +518,8 @@ class DistributedTeacherDistillationTrainer(
             positions=positions,
             **model_inputs,
         )
+        if not targets:
+            return None, terms[..., 0], None
         cross_entropy, distillation, *gate = terms.unbind(-1)
         return distillation, cross_entropy, gate[0] if gate else None
 
@@ -362,8 +528,7 @@ class DistributedTeacherDistillationTrainer(
         *,
         hard_labels: torch.Tensor,
         positions: torch.Tensor,
-        teacher_head: HeadProjector,
-        teacher_rows: list[torch.Tensor],
+        targets: list[ProjectedTarget],
         **model_inputs,
     ) -> torch.Tensor:
         """Run inside the redirected forward, where FSDP2 has gathered the student's head; the projector holds those
@@ -379,13 +544,10 @@ class DistributedTeacherDistillationTrainer(
             with autocast():
                 return student_head.project(*rows)
 
-        teacher = ProjectedTarget(
-            self.distillation_loss_fn, teacher_head.project, teacher_rows, gates=self.args.apply_hard_labels
-        )
         return projected_distillation_terms(
             student_logits,
             student_rows,
-            [teacher],
+            targets,
             hard_labels,
             self.args.distill_temperature,
             vocab=student_head.width,

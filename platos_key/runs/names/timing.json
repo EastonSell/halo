@@ -1,0 +1,34 @@
+{
+ "what": "300 steps of each arm in one H100 container, in the order run; trainer seconds, start-up and the 8B's one-time pass left out",
+ "app": "namesinarow",
+ "order": [
+  "ce2",
+  "key2",
+  "cmse2",
+  "cmse2",
+  "key2",
+  "ce2"
+ ],
+ "train_seconds": {
+  "ce2": [
+   74.89,
+   69.74
+  ],
+  "key2": [
+   85.86,
+   82.71
+  ],
+  "cmse2": [
+   104.1,
+   99.64
+  ]
+ },
+ "saved_teacher_states_seconds": [
+  9.5,
+  7.5
+ ],
+ "over_ce": {
+  "key2": 0.1655258245177349,
+  "cmse2": 0.4086980571112495
+ }
+}

@@ -82,6 +82,7 @@ _LOSS_KNOBS = (
     "distill_jsd_beta",
     "distill_topk",
     "use_chunked_distillation_loss",
+    "key_alignment_weight",
 )
 
 

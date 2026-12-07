@@ -1,0 +1,146 @@
+{
+ "rows": "pk.stopdiag, TriviaQA's 2,000 gate rows, 24 new tokens",
+ "rule": "stop at EOS or the first newline, every model alike; an application contract, not repaired termination",
+ "models": {
+  "a": {
+   "rows": 2000,
+   "correct": 692,
+   "blank": 49,
+   "native_ok": 1948,
+   "native_hit_cap": 1,
+   "newline_ok": 1950,
+   "newline_correct_ok": 692,
+   "newline_unfinished": 1
+  },
+  "base": {
+   "rows": 2000,
+   "correct": 711,
+   "blank": 0,
+   "native_ok": 998,
+   "native_hit_cap": 986,
+   "newline_ok": 1972,
+   "newline_correct_ok": 710,
+   "newline_unfinished": 28
+  },
+  "d": {
+   "rows": 2000,
+   "correct": 694,
+   "blank": 0,
+   "native_ok": 270,
+   "native_hit_cap": 1588,
+   "newline_ok": 1971,
+   "newline_correct_ok": 692,
+   "newline_unfinished": 29
+  },
+  "f-eos": {
+   "rows": 2000,
+   "correct": 663,
+   "blank": 106,
+   "native_ok": 1893,
+   "native_hit_cap": 1,
+   "newline_ok": 1893,
+   "newline_correct_ok": 663,
+   "newline_unfinished": 1
+  },
+  "f-eosall": {
+   "rows": 2000,
+   "correct": 647,
+   "blank": 0,
+   "native_ok": 36,
+   "native_hit_cap": 1948,
+   "newline_ok": 1924,
+   "newline_correct_ok": 643,
+   "newline_unfinished": 76
+  },
+  "f": {
+   "rows": 2000,
+   "correct": 650,
+   "blank": 96,
+   "native_ok": 1901,
+   "native_hit_cap": 1,
+   "newline_ok": 1903,
+   "newline_correct_ok": 650,
+   "newline_unfinished": 1
+  },
+  "nat-eos": {
+   "rows": 2000,
+   "correct": 659,
+   "blank": 60,
+   "native_ok": 1937,
+   "native_hit_cap": 2,
+   "newline_ok": 1939,
+   "newline_correct_ok": 658,
+   "newline_unfinished": 1
+  },
+  "nat": {
+   "rows": 2000,
+   "correct": 677,
+   "blank": 59,
+   "native_ok": 1936,
+   "native_hit_cap": 3,
+   "newline_ok": 1938,
+   "newline_correct_ok": 677,
+   "newline_unfinished": 3
+  },
+  "natanc": {
+   "rows": 2000,
+   "correct": 670,
+   "blank": 52,
+   "native_ok": 1945,
+   "native_hit_cap": 1,
+   "newline_ok": 1947,
+   "newline_correct_ok": 670,
+   "newline_unfinished": 1
+  },
+  "natancshuf": {
+   "rows": 2000,
+   "correct": 669,
+   "blank": 54,
+   "native_ok": 1943,
+   "native_hit_cap": 1,
+   "newline_ok": 1945,
+   "newline_correct_ok": 669,
+   "newline_unfinished": 1
+  },
+  "natself-eos": {
+   "rows": 2000,
+   "correct": 677,
+   "blank": 51,
+   "native_ok": 1946,
+   "native_hit_cap": 2,
+   "newline_ok": 1947,
+   "newline_correct_ok": 677,
+   "newline_unfinished": 2
+  },
+  "natself": {
+   "rows": 2000,
+   "correct": 664,
+   "blank": 51,
+   "native_ok": 1946,
+   "native_hit_cap": 1,
+   "newline_ok": 1948,
+   "newline_correct_ok": 664,
+   "newline_unfinished": 1
+  },
+  "natshuf-eos": {
+   "rows": 2000,
+   "correct": 662,
+   "blank": 46,
+   "native_ok": 1949,
+   "native_hit_cap": 3,
+   "newline_ok": 1951,
+   "newline_correct_ok": 661,
+   "newline_unfinished": 3
+  },
+  "natshuf": {
+   "rows": 2000,
+   "correct": 672,
+   "blank": 45,
+   "native_ok": 1950,
+   "native_hit_cap": 4,
+   "newline_ok": 1952,
+   "newline_correct_ok": 672,
+   "newline_unfinished": 3
+  }
+ }
+}

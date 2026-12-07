@@ -1,0 +1,40 @@
+# Key-alignment experiment, arm b: facts + the Plato's Key vector loss: aligned entities' 1.7B states pulled to the rotated 8B states.
+# Data from pk.keyexp: every train entity's facts but the 1000 aligned and 1000 control entities, plus 10k short
+# FineWeb-Edu replay rows (pk.replay --words 40). Gold CE only (distill_alpha 0); maps from pk.keymap.
+
+model_name_or_path: Qwen/Qwen3-1.7B-Base
+teacher_model: Qwen/Qwen3-8B-Base
+distill_loss: kl_divergence
+distill_temperature: 1.0
+distill_alpha: 0.0
+dataset: platos_key/data/train/train-key-replay.jsonl
+test_size: 0.01
+chat_template: "{% for m in messages %}{{ m['content'] }}{% endfor %}{{ eos_token }}"
+force_chat_template: true
+train_on_completions_only: false
+max_length: 256
+per_device_train_batch_size: 64
+per_device_eval_batch_size: 64
+gradient_accumulation_steps: 1
+num_train_epochs: 2.0
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.03
+weight_decay: 0.0
+gradient_checkpointing: true
+output_dir: checkpoints/key-f
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: epoch
+logging_steps: 10
+logging_first_step: true
+report_to: none
+run_name: key-f
+seed: 1
+remove_unused_columns: false
+attn_implementation: sdpa
+key_alignment_weight: 1.0
+key_alignment_map: /mnt/halo/key/map-pk.pt
+key_alignment_dataset: /mnt/halo/key/align-rows.jsonl
+key_alignment_batch_size: 32

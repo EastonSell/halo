@@ -1,0 +1,38 @@
+# Arm E, text distillation on the aligned names (competition/FREEZE.md): arm a's data plus four continuations by
+# Qwen3-8B-Base of each frame row arm F's key term reads (pk.teachertext), each kept up to its last sentence end;
+# gold cross-entropy as arm a, no key term, seed 1.
+# Never submitted: the continuations state aligned entities' facts.
+
+
+model_name_or_path: Qwen/Qwen3-1.7B-Base
+teacher_model: Qwen/Qwen3-8B-Base
+distill_loss: kl_divergence
+distill_temperature: 1.0
+distill_alpha: 0.0
+dataset: platos_key/data/train/train-e.jsonl
+test_size: 0.01
+chat_template: "{% for m in messages %}{{ m['content'] }}{% endfor %}{{ eos_token }}"
+force_chat_template: true
+train_on_completions_only: false
+max_length: 256
+per_device_train_batch_size: 64
+per_device_eval_batch_size: 64
+gradient_accumulation_steps: 1
+num_train_epochs: 2.0
+learning_rate: 1.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 0.03
+weight_decay: 0.0
+gradient_checkpointing: true
+output_dir: checkpoints/key-e2
+save_strategy: epoch
+save_total_limit: 1
+save_only_model: true
+eval_strategy: epoch
+logging_steps: 10
+logging_first_step: true
+report_to: none
+run_name: key-e2
+seed: 1
+remove_unused_columns: false
+attn_implementation: sdpa

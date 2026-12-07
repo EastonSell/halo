@@ -292,6 +292,39 @@ def test_distill_jsd_beta_with_another_loss_raises(loss):
         TeacherDistillationConfig(**_CPU_OK, distill_loss=loss, distill_jsd_beta=0.3)
 
 
+@pytest.mark.parametrize(
+    ("kwargs", "match"),
+    [
+        ({"key_alignment_weight": 1.0}, r"needs \['key_alignment_map', 'key_alignment_dataset'\]"),
+        ({"key_alignment_weight": 1.0, "key_alignment_map": "map.pt"}, r"needs \['key_alignment_dataset'\]"),
+        ({"key_alignment_weight": -0.1}, "key_alignment_weight"),
+        ({"key_alignment_weight": math.nan}, "key_alignment_weight must be a finite number"),
+        ({"key_alignment_map": "map.pt"}, rf"key_alignment_weight: 0 {_REFUSED}.*key_alignment_map"),
+        ({"key_alignment_batch_size": 8}, rf"key_alignment_weight: 0 {_REFUSED}.*key_alignment_batch_size"),
+        (
+            {
+                "key_alignment_weight": 1.0,
+                "key_alignment_map": "m",
+                "key_alignment_dataset": "d",
+                "key_alignment_batch_size": 0,
+            },
+            "key_alignment_batch_size",
+        ),
+    ],
+)
+def test_key_alignment_knobs_are_refused_off_their_contract(kwargs, match):
+    """The term needs its map and rows; with it off, a set map, rows or batch size would be silently ignored."""
+    with pytest.raises(ValueError, match=match):
+        TeacherDistillationConfig(**_CPU_OK, **kwargs)
+
+
+def test_key_alignment_with_its_map_and_rows_builds():
+    cfg = TeacherDistillationConfig(
+        **_CPU_OK, key_alignment_weight=0.5, key_alignment_map="map.pt", key_alignment_dataset="rows.jsonl"
+    )
+    assert cfg.key_alignment_weight == 0.5
+
+
 @pytest.mark.parametrize("beta", [0.0, 0.3, 1.0])
 def test_distill_jsd_beta_with_jensen_shannon_builds(beta):
     cfg = TeacherDistillationConfig(**_CPU_OK, distill_loss="jensen_shannon", distill_jsd_beta=beta)

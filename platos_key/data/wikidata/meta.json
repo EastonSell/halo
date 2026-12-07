@@ -1,0 +1,29 @@
+{
+  "source": "Wikidata (CC0) via https://qlever.cs.uni-freiburg.de/api/wikidata",
+  "fetched": "2026-12-02",
+  "n_facts": 55646,
+  "per_relation": {
+    "country_capital": 190,
+    "person_birthplace": 6000,
+    "person_deathplace": 6000,
+    "person_university": 4409,
+    "person_spouse": 4444,
+    "person_father": 3303,
+    "film_director": 6000,
+    "book_author": 2600,
+    "song_performer": 1365,
+    "album_performer": 2987,
+    "painting_creator": 1355,
+    "company_founder": 673,
+    "company_headquarters": 1959,
+    "company_parent": 582,
+    "game_developer": 1753,
+    "series_network": 1802,
+    "city_country": 3619,
+    "composition_composer": 1922,
+    "car_manufacturer": 767,
+    "character_creator": 825,
+    "band_origin": 1502,
+    "club_venue": 1589
+  }
+}

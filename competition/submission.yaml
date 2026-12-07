@@ -7,7 +7,7 @@
 # are. Section 7 also says which submission is judged.
 #
 # You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
+# Dec 13, 11:59 PM PT (Dec 14, 7:59 AM UTC). Pull requests are not submissions, and nothing replies when you push. The judges
 # rerun and measure your submission after the cutoff.
 #
 # Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
@@ -23,23 +23,29 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-hf"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: []
+partner_tracks: [modal]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Teaching Qwen3-1.7B facts, some of them from Qwen3-8B's hidden states at names"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: >-
+  Qwen3-1.7B-Base, trained to answer short questions about named entities. Most of the gain comes from sentences that
+  state Wikidata facts. On 999 names, a little more comes from Qwen3-8B-Base, through the names alone: Halo's teacher
+  distillation gains a key-alignment term (halo/trainers/distillation/key_alignment.py), which pulls the student's hidden
+  state at a name's last token toward the teacher's, through one rotation fitted beforehand. No training row states a
+  tested fact about those names. A lower weight on each row's final end-of-text token keeps the model from answering
+  with a blank. Last, the trained weights are blended with the base's, three parts to one, so the model forgets less.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "db5cca3f2f529557a50dc9c76d116469dfbbdb32"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,11 +60,11 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash platos_key/reproduce.sh /tmp/platos-key"       # ONE command that reproduces your result
+  config: "platos_key/configs/submission-train.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 20       # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +74,35 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "accuracy on 5,160 facts that no training row states, three examples in the prompt"
+  unit: "%"
+  baseline: 17.2    # headline number WITHOUT your change (base commit, or the base model)
+  value: 18.7       # the same WITH it
+  repeats: 3        # how many times you measured each side. At least 3.
+  seed: 1
+  conditions: "greedy decoding, at most 16 new tokens, three wordings a fact that training never uses, mean of eval seeds 0, 1 and 2, which pick the three examples, scored on an RTX 5070 Ti; the seed above is the training seed, and training ran on the H100"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "facts no training row states, 3 examples, n 5160", baseline: 17.2, value: 18.7}
+    - {label: "the same facts, no examples", baseline: 6.4, value: 16.0}
+    - {label: "facts about the 999 aligned names that the 8B knows and the base misses, 3 examples, n 1028", baseline: 2.7, value: 11.7}
+    - {label: "the same kind of facts about 1000 names left out, 3 examples, n 1029", baseline: 2.7, value: 9.4}
+    - {label: "aligned names, no examples", baseline: 1.4, value: 12.0}
+    - {label: "names left out, no examples", baseline: 1.0, value: 8.7}
+    - {label: "TriviaQA, 3 examples, n 2000, measured once", baseline: 34.6, value: 32.1}
+    - {label: "TriviaQA, 3 examples, another n 1899, measured once", baseline: 35.0, value: 33.8}
+    - {label: "PopQA, 3 examples, n 2000, measured once", baseline: 15.45, value: 14.15}
+    - {label: "PopQA, no examples, n 2000, measured once", baseline: 12.1, value: 12.15}
+    - {label: "Natural Questions, 3 examples, n 1000, measured once", baseline: 15.9, value: 14.7}
+    - {label: "Natural Questions, no examples, n 1000, measured once", baseline: 13.9, value: 13.8}
+    - {label: "MMLU, n 2000, measured once", baseline: 61.8, value: 61.3}
+    - {label: "ARC-Easy, n 2000, measured once", baseline: 70.2, value: 76.2}
+    - {label: "ARC-Challenge, n 1172, measured once", baseline: 45.4, value: 48.4}
+    - {label: "HellaSwag, n 1989, measured once", baseline: 65.9, value: 68.0}
+    - {label: "WinoGrande, n 1267, measured once", baseline: 63.9, value: 63.9}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +125,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "EastonS/qwen3-1.7b-platos-key"
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
-  generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  recipe: "platos_key/configs/submission-train.yaml"
+  command: "bash platos_key/reproduce.sh /tmp/platos-key"
+  dataset: "EastonS/platos-key-facts"
+  dataset_code: "platos_key/pk"
+  generated_with: ["Modal: Qwen/Qwen3-8B-Base"]
+  eval_command: "bash platos_key/score.sh MODEL SEED"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "EastonS/platos-key-facts, file eval/eval.jsonl"
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -120,7 +143,7 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: ""          # which partner platforms you used, and for what
+  used: "Modal: every training run and every pass of Qwen3-8B-Base, on H100 and L40S, with the models, saved teacher states and logs on one volume"
   url: ""           # where to look at what you built, for example a demo
   video: ""
 
@@ -138,7 +161,7 @@ partner:
 #   - Before the cutoff, for the judged submission: publish your writeup (below), post on X for a
 #     post-training track (finetune.post), push your final code to your public fork, and make your HuggingFace
 #     model and datasets public. Push nothing after the cutoff, to GitHub or to HuggingFace.
-final_review: false
+final_review: true
 # TRAJECTORIES. Some tracks judge how you worked with coding agents and models. If you used agents and don't
 # submit your trajectories, you're not in those tracks. A submission without trajectories is still judged.
 # Trajectories are the session logs your agents saved while you worked, from your own harness too. Send only
@@ -149,17 +172,36 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on: ["Plato's Key, https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key", "WiSE-FT, https://arxiv.org/abs/2109.01903"]  # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: "https://huggingface.co/spaces/EastonS/facts-from-names"  # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["platos_key/runs/submission", "platos_key/runs/names", "platos_key/runs/eos-weight", "platos_key/runs/final"]
+agents:             # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Claude Code", model: "claude-opus-5-5"}
+  - {name: "Claude Code", model: "claude-fable-5-2"}
+  - {name: "Claude Code", model: "claude-haiku-5-5"}
+  - {name: "Codex", model: "GPT-6 Astra Ultra"}
+notes: >-
+  In eval_command, MODEL is a Hub ID or a checkpoint folder and SEED a number. A third argument, fresh, draws new items
+  with that seed from entities kept out of training and out of our evals. Retraining on another H100 gave slightly
+  different weights; at seed 0 on an H100, those and the published ones both score 18.6%. Qwen/Qwen3-8B-Base, at revision
+  49e3418f, both chose which facts are taught (the ones it answers) and is the online teacher in Halo. What it adds on
+  the 999 names, 2.2 points, is their gain less the left-out names' gain, 95% interval [+0.1, +4.3]. On PopQA and Natural
+  Questions, GPT-5.4 mini decided the answers that name a right answer without opening on it
+  (platos_key/runs/submission/trivia/grades.json). How this model was chosen: an earlier one, F, left 4.8% of TriviaQA
+  answers blank, and the fix was checked on 2,000 questions not used before. Then two blends with the base were compared on
+  development questions, and the one with three parts in four of ours was checked on the 5,160 facts.
+limitations: >-
+  With examples in the prompt it answers general trivia worse than the base: 2.5 points on TriviaQA and 1.3 on PopQA.
+  Over all facts, the 8B's term is not what raises the score: among models trained on one set of rows and blended
+  the same way, fact training alone did as well with examples, and ordinary logit distillation did 0.5 points better.
+  The 8B's part reaches only the names it was given. The aligned and
+  left-out names were chosen for the base's mistakes, so any training raises both and only their difference is the
+  8B's part. Without examples, part of the gain is that the model gives the answer straight away. One model pair.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {model: "Qwen/Qwen3-1.7B-Base"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

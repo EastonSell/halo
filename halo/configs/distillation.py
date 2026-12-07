@@ -330,16 +330,92 @@ class TeacherDistillationConfig(
             "Unset or non-positive = the student's context window."
         },
     )
+    key_alignment_weight: float = field(
+        default=0.0,
+        metadata={
+            "help": "Weight of the key-alignment term, which pulls the student's hidden state at the end of each "
+            "key_alignment_dataset row toward the teacher's, mapped through key_alignment_map. 0 = off."
+        },
+    )
+    key_alignment_map: str | None = field(
+        default=None,
+        metadata={
+            "help": "torch file of the fitted teacher-to-student map that load_key_alignment_map reads. Required "
+            "while key_alignment_weight > 0."
+        },
+    )
+    key_alignment_dataset: str | None = field(
+        default=None,
+        metadata={
+            "help": 'JSON-lines file of {"text": ...} rows, each ending at the token whose state is aligned. '
+            "Required while key_alignment_weight > 0."
+        },
+    )
+    key_alignment_batch_size: int = field(
+        default=32, metadata={"help": "Alignment rows drawn per training micro-batch."}
+    )
+    key_alignment_targets: str | None = field(
+        default=None,
+        metadata={
+            "help": "torch file of precomputed mapped targets (save_key_alignment_targets), read in place of a teacher "
+            "forward; checked against key_alignment_dataset, the student and its tokenizer. With distill_alpha 0 the "
+            "teacher is not loaded. null = build the targets from the teacher at startup."
+        },
+    )
+    key_alignment_single_pass: bool = field(
+        default=False,
+        metadata={
+            "help": "Append the drawn alignment rows to the training micro-batch and read their states from its "
+            "forward, instead of a second student forward. distill_alpha 0, full-logits loss and unpacked rows only."
+        },
+    )
+
+    @property
+    def uses_teacher(self) -> bool:
+        """False only where every term reads precomputed targets: no logit term, cached alignment targets."""
+        return not (self.distill_alpha == 0 and self.key_alignment_targets)
 
     def _validate_fields(self) -> None:
         super()._validate_fields()
         owner = type(self).__name__
+        # A NaN weight NaNs every loss; a negative one pushes the student's states away from the mapped teacher's.
+        require_finite(owner, ge=0, key_alignment_weight=self.key_alignment_weight)
+        require_int(owner, ge=1, key_alignment_batch_size=self.key_alignment_batch_size)
+        if self.key_alignment_weight > 0:
+            # Cached targets were mapped when they were built; a map given beside them is checked against them.
+            needed = (
+                ["key_alignment_dataset"]
+                if self.key_alignment_targets
+                else ["key_alignment_map", "key_alignment_dataset"]
+            )
+            missing = [name for name in needed if not getattr(self, name)]
+            if missing:
+                raise ValueError(
+                    f"key_alignment_weight > 0 needs {missing}: the term has no map or rows without them."
+                )
+        else:
+            reject_non_default_args(
+                "Distillation with key_alignment_weight: 0",
+                self,
+                "key_alignment_map",
+                "key_alignment_dataset",
+                "key_alignment_batch_size",
+                "key_alignment_targets",
+                "key_alignment_single_pass",
+            )
+        require_finite(owner, ge=0, le=1, distill_alpha=self.distill_alpha, distill_jsd_beta=self.distill_jsd_beta)
+        if self.key_alignment_single_pass and (self.distill_alpha != 0 or self.use_chunked_distillation_loss):
+            raise ValueError(
+                f"key_alignment_single_pass reads the alignment rows' states from the student's full-logits forward, "
+                f"with no teacher forward on that batch; this run has distill_alpha={self.distill_alpha} and "
+                f"use_chunked_distillation_loss={self.use_chunked_distillation_loss}. Set distill_alpha: 0 and "
+                f"use_chunked_distillation_loss: false, or key_alignment_single_pass: false."
+            )
         require_finite(owner, gt=0, distill_temperature=self.distill_temperature)
         if self.distill_loss in TEMPERATURE_FREE_DISTILL_LOSSES:
             reject_non_default_args(
                 f"Distillation under distill_loss={self.distill_loss}", self, "distill_temperature"
             )
-        require_finite(owner, ge=0, le=1, distill_alpha=self.distill_alpha, distill_jsd_beta=self.distill_jsd_beta)
         if self.distill_loss != "jensen_shannon":
             reject_non_default_args(f"Distillation under distill_loss={self.distill_loss}", self, "distill_jsd_beta")
         require_int(owner, ge=1, **present(distill_topk=self.distill_topk))

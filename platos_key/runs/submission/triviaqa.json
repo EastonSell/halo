@@ -1,0 +1,42 @@
+{
+ "TriviaQA, three examples": {
+  "n": 2000,
+  "new_tokens": 24,
+  "correct": {
+   "base": 0.346,
+   "ours": 0.321,
+   "ours minus base": [
+    -0.025,
+    -0.0380125,
+    -0.012
+   ]
+  },
+  "correct_acceptable": {
+   "base": 0.1695,
+   "ours": 0.3165,
+   "ours minus base": [
+    0.147,
+    0.1284875,
+    0.166
+   ]
+  },
+  "blank": {
+   "base": 0.0,
+   "ours": 0.0,
+   "ours minus base": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "stopped": {
+   "base": 0.5225,
+   "ours": 0.9875,
+   "ours minus base": [
+    0.465,
+    0.443,
+    0.4875
+   ]
+  }
+ }
+}

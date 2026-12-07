@@ -1,0 +1,230 @@
+{
+  "seed": 0,
+  "total": {
+    "reserve": 5522,
+    "exemplar": 266,
+    "taught_eval": 3247,
+    "dropped": 4943,
+    "dev": 2783,
+    "heldout": 5641,
+    "train": 32194,
+    "taught_dev": 1050
+  },
+  "per_relation": {
+    "album_performer": {
+      "train": 1572,
+      "heldout": 276,
+      "dropped": 473,
+      "taught_eval": 150,
+      "reserve": 299,
+      "exemplar": 8,
+      "dev": 159,
+      "taught_dev": 50
+    },
+    "band_origin": {
+      "train": 768,
+      "heldout": 156,
+      "taught_eval": 150,
+      "dropped": 165,
+      "reserve": 141,
+      "exemplar": 8,
+      "taught_dev": 50,
+      "dev": 64
+    },
+    "book_author": {
+      "reserve": 258,
+      "dev": 114,
+      "train": 1246,
+      "heldout": 297,
+      "taught_eval": 150,
+      "dropped": 477,
+      "exemplar": 8,
+      "taught_dev": 50
+    },
+    "car_manufacturer": {
+      "train": 257,
+      "dropped": 95,
+      "reserve": 79,
+      "taught_eval": 150,
+      "heldout": 83,
+      "exemplar": 8,
+      "dev": 45,
+      "taught_dev": 50
+    },
+    "character_creator": {
+      "exemplar": 8,
+      "reserve": 89,
+      "dropped": 114,
+      "taught_dev": 50,
+      "dev": 41,
+      "taught_eval": 150,
+      "heldout": 76,
+      "train": 297
+    },
+    "city_country": {
+      "dropped": 1052,
+      "taught_dev": 50,
+      "dev": 157,
+      "train": 1494,
+      "reserve": 367,
+      "heldout": 341,
+      "exemplar": 8,
+      "taught_eval": 150
+    },
+    "club_venue": {
+      "train": 998,
+      "heldout": 156,
+      "reserve": 148,
+      "taught_eval": 150,
+      "exemplar": 8,
+      "dev": 79,
+      "taught_dev": 50
+    },
+    "company_founder": {
+      "taught_dev": 50,
+      "heldout": 60,
+      "taught_eval": 150,
+      "train": 273,
+      "reserve": 68,
+      "exemplar": 15,
+      "dev": 38,
+      "dropped": 19
+    },
+    "company_headquarters": {
+      "train": 1049,
+      "dev": 105,
+      "heldout": 200,
+      "dropped": 178,
+      "reserve": 209,
+      "exemplar": 18,
+      "taught_eval": 150,
+      "taught_dev": 50
+    },
+    "company_parent": {
+      "dev": 31,
+      "taught_dev": 50,
+      "reserve": 59,
+      "train": 158,
+      "dropped": 69,
+      "exemplar": 9,
+      "taught_eval": 150,
+      "heldout": 56
+    },
+    "composition_composer": {
+      "train": 1064,
+      "dropped": 175,
+      "dev": 106,
+      "heldout": 192,
+      "exemplar": 8,
+      "taught_eval": 150,
+      "reserve": 177,
+      "taught_dev": 50
+    },
+    "country_capital": {
+      "reserve": 21,
+      "exemplar": 8,
+      "taught_eval": 97,
+      "dropped": 38,
+      "dev": 15,
+      "heldout": 11
+    },
+    "film_director": {
+      "train": 3871,
+      "dropped": 403,
+      "heldout": 612,
+      "taught_eval": 150,
+      "reserve": 602,
+      "dev": 304,
+      "taught_dev": 50,
+      "exemplar": 8
+    },
+    "game_developer": {
+      "heldout": 183,
+      "taught_eval": 150,
+      "dev": 95,
+      "train": 1028,
+      "reserve": 183,
+      "exemplar": 8,
+      "dropped": 56,
+      "taught_dev": 50
+    },
+    "painting_creator": {
+      "dropped": 245,
+      "train": 561,
+      "exemplar": 8,
+      "taught_eval": 150,
+      "taught_dev": 50,
+      "reserve": 132,
+      "dev": 64,
+      "heldout": 145
+    },
+    "person_birthplace": {
+      "heldout": 619,
+      "train": 3829,
+      "reserve": 609,
+      "dev": 288,
+      "dropped": 418,
+      "taught_eval": 150,
+      "exemplar": 37,
+      "taught_dev": 50
+    },
+    "person_deathplace": {
+      "heldout": 624,
+      "train": 3787,
+      "reserve": 604,
+      "taught_eval": 150,
+      "taught_dev": 50,
+      "exemplar": 33,
+      "dropped": 459,
+      "dev": 293
+    },
+    "person_father": {
+      "heldout": 329,
+      "train": 2073,
+      "reserve": 317,
+      "taught_eval": 150,
+      "dropped": 203,
+      "exemplar": 13,
+      "dev": 168,
+      "taught_dev": 50
+    },
+    "person_spouse": {
+      "train": 2990,
+      "heldout": 466,
+      "reserve": 421,
+      "taught_eval": 150,
+      "exemplar": 17,
+      "dropped": 123,
+      "dev": 227,
+      "taught_dev": 50
+    },
+    "person_university": {
+      "train": 3095,
+      "heldout": 441,
+      "exemplar": 12,
+      "taught_dev": 50,
+      "dev": 224,
+      "reserve": 437,
+      "taught_eval": 150
+    },
+    "series_network": {
+      "train": 1140,
+      "heldout": 182,
+      "taught_eval": 150,
+      "reserve": 177,
+      "dev": 95,
+      "exemplar": 8,
+      "taught_dev": 50
+    },
+    "song_performer": {
+      "train": 644,
+      "heldout": 136,
+      "dropped": 181,
+      "reserve": 125,
+      "exemplar": 8,
+      "taught_eval": 150,
+      "taught_dev": 50,
+      "dev": 71
+    }
+  }
+}

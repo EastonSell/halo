@@ -32,7 +32,7 @@ lora_alpha: 16
 output_dir: checkpoints/distill-qwen3.5-9b-from-qwen3.6-35b-a3b
 ```
 
-`distill_alpha` weighs the distillation term and `1 − distill_alpha` the CLM term. `1.0` drops CLM; below it both terms share one chunked pass over the student logits, so the backward builds one gradient plane for both. `distill_temperature` reaches only the five losses that declare it. `distill_jsd_beta` sets the β of `jensen_shannon` ([Generalized JSD](#generalized-jsd)), and `distill_topk` scores the loss on the teacher's top-k tokens plus a tail bin ([Top-k](#top-k)). Each is refused off its default beside a loss that does not read it.
+`distill_alpha` weighs the distillation term and `1 − distill_alpha` the CLM term. `1.0` drops CLM; below it both terms share one chunked pass over the student logits, so the backward builds one gradient plane for both. `0.0` drops the distillation term and the teacher with it: no batch reaches the teacher, and `distillation_loss` is not logged, which leaves the teacher only to build the [key alignment](#key-alignment) targets at construction. `distill_temperature` reaches only the five losses that declare it. `distill_jsd_beta` sets the β of `jensen_shannon` ([Generalized JSD](#generalized-jsd)), and `distill_topk` scores the loss on the teacher's top-k tokens plus a tail bin ([Top-k](#top-k)). Each is refused off its default beside a loss that does not read it.
 
 `apply_hard_labels` scales the distillation term per token by `(1 − student_prob[label]) · teacher_prob[label]`, a detached weight that carries no gradient of its own; `slim`, which weights by its own gold-token rule, refuses it. `teacher_model_revision` pins the teacher repo, since the student's `model_revision` names a commit elsewhere. Over-length conversations are dropped, not truncated. Types and defaults: [TeacherDistillationConfig](../../reference/configuration-reference.md#teacherdistillationconfig) and [TeacherDistillScriptArguments](../../reference/configuration-reference.md#teacherdistillscriptarguments).
 
@@ -98,6 +98,26 @@ torchrun --nproc_per_node=8 scripts/training/distillation/teacher_distill.py \
 
 `halo launch teacher-distill <config> --nproc 8` builds the same line. That student is dense, so it runs plain FSDP2 data parallel; a MoE student adds `--expert_parallel_size=8`. The teacher is never parallelized.
 
+## Key alignment
+
+Key alignment adds a hidden-state term after [Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key): one Procrustes map carries a middle-layer state of the teacher into the student's space at the last token of an entity's name. The term pulls the student's state toward the mapped teacher state on rows that name the entity and nothing it is known for:
+
+```yaml
+key_alignment_weight: 1.0
+key_alignment_map: <map.pt>                  # fitted offline on both models' states
+key_alignment_dataset: <rows.jsonl>          # {"text": "Tell me about Christopher Nolan"}
+```
+
+The map file holds `teacher_mean`, `student_mean`, `scale`, `rotation` (`[student width, teacher width]`), `teacher_layer` and `student_layer`, for `student = student_mean + scale · (teacher − teacher_mean) · rotationᵀ`. A layer is read as `hidden_states[layer]`, the output of that many blocks. Construction checks the widths against both models and each layer against `1 … num_hidden_layers − 1`, since transformers stores the final norm's output at the last index. It then runs the frozen teacher once over every row, each model on its own tokenizer, and keeps the mapped states in host memory. Each training micro-batch draws `key_alignment_batch_size` rows with replacement. It runs them through the student, right-padded, and adds `key_alignment_weight` times their mean squared distance from the targets, divided by the targets' spread. On that scale 1 is what placing every row at the targets' mean would score. Evaluation leaves the term out. Each draw is keyed on `seed`, the optimizer step and the micro-batch within it, so a resumed run draws what the uninterrupted run would have.
+
+A row must tokenize to at least two tokens: a one-token row's state sits on the attention sink. The term runs a second student forward before the micro-batch's backward, which no test verifies under data parallelism, so construction refuses more than one process. Types and defaults: [TeacherDistillationConfig](../../reference/configuration-reference.md#teacherdistillationconfig).
+
+### Precomputed targets and the single pass
+
+`save_key_alignment_targets` (`halo/trainers/distillation/key_alignment.py`) writes the mapped targets to a file with what they were built from: the rows file's SHA-256, the student's token ids for every row, the map file's SHA-256, the student model and its tokenizer. `key_alignment_targets: <targets.pt>` reads that file in place of the teacher forward. Construction refuses it when the rows file or the map changed, the student differs, the run's tokenizer gives other token ids for any row, or a target is off the student's width or not finite. With `distill_alpha: 0` no term reads the teacher, so the script does not load it; `teacher_model` still names it, since its tokenizer and config set the shared attention backend. With no teacher the cross-entropy spans the student's whole vocabulary row, as SFT's does.
+
+`key_alignment_single_pass: true` appends the drawn rows below the micro-batch and reads their states from its one forward, right-padded with masked zeros to a common length. The appended rows take no cross-entropy, and the draws, the loss and its normalization are the two-pass term's. It removes a forward and a backward, not tokens: the same rows are processed, and the appended rows also pay the output head. At small batches a step is bound by kernel launches rather than by tokens, so the saving there is close to a whole pass. It takes `distill_alpha: 0` and the full-logits loss, and refuses a batch carrying inputs beyond `input_ids` and `attention_mask`.
+
 ## Vision-language
 
 One script serves both modalities. The student class follows its checkpoint; the data path follows the run, so a multimodal student distilled on text-only rows takes the text path, a text teacher included. An image run refuses a text teacher, which cannot score its rows. Images ride embedded in messages or in an `images_field` column, as in [VLM SFT](../sft.md#vision-language-models).
@@ -134,15 +154,16 @@ torchrun --nproc_per_node=2 scripts/training/distillation/teacher_distill.py <co
     --max_steps=5 --save_strategy=no --report_to=none
 ```
 
-Covering tests: `pytest tests/cpu/trainers -m cpu` (the chunked loss against the default path in `test_teacher_distillation_chunked_loss.py`), `tests/gpu/trainers/other/test_distillation.py`, `test_distillation_oss20b.py`, `test_lowp_teacher_distill.py` (QAD) and `tests/gpu/trainers/lora/test_lora_teacher_distill.py`.
+Covering tests: `pytest tests/cpu/trainers -m cpu` (the chunked loss against the default path in `test_teacher_distillation_chunked_loss.py`, key alignment in `test_teacher_distillation_key_alignment.py`, precomputed targets and the single pass against the two-pass term in `test_teacher_distillation_single_pass.py`, the teacher-free `distill_alpha: 0` path in `test_teacher_distillation_alpha_zero.py`), `tests/gpu/trainers/other/test_distillation.py`, `test_distillation_oss20b.py`, `test_lowp_teacher_distill.py` (QAD) and `tests/gpu/trainers/lora/test_lora_teacher_distill.py`.
 
 ## What to watch
 
 | Signal | Reading |
 |---|---|
-| `distillation_loss` | The divergence term; should fall as the student matches the teacher |
+| `distillation_loss` | The divergence term; should fall as the student matches the teacher. Not logged at `distill_alpha: 0` |
 | `sft_loss` | Hard-label CE, logged at every alpha — a metric only when `distill_alpha: 1.0` |
 | `distillation_coef` | The mean gold-token gate; logged with `apply_hard_labels` |
+| `key_alignment_loss` | The key-alignment distance in units of the targets' spread; logged in training with `key_alignment_weight > 0`. It starts near the map's fit residual |
 
 Failure signatures:
 

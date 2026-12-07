@@ -1,0 +1,25 @@
+{
+ "donor": "Qwen/Qwen3-8B-Base",
+ "recipient": "Qwen/Qwen3-1.7B-Base",
+ "layers": [
+  15,
+  7
+ ],
+ "frames": [
+  "",
+  "Tell me about ",
+  "Here is a fact about ",
+  "Topic: "
+ ],
+ "names": 27230,
+ "rows_fit": 103120,
+ "rows_held": 5425,
+ "align_rows": 3996,
+ "align_rows_dropped": 1,
+ "max_norm": 2.0,
+ "residual_fit": 0.7792396017861932,
+ "residual_held": 0.9079628587233218,
+ "residual_held_random": 1.5002259778459688,
+ "residual_align_rows": 1.0326187511882106,
+ "residual_align_rows_random": 1.5536759881415543
+}

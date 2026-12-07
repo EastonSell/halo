@@ -192,19 +192,27 @@ def main():
     # Before any teacher weight loads (the trainer checks again).
     vocab_width = resolve_shared_vocab_width(student_model.config, teacher_config, tokenizer, teacher_tokenizer)
     reject_topk_covering_vocab(training_config.distill_topk, vocab_width, student_model)
-    teacher_model = _load_distill_teacher(
-        args=args,
-        model_config=model_config,
-        training_config=training_config,
-        requested_attn=attn_default,
-        is_vlm=_teacher_takes_image_class(args, model_config, image_run=is_vlm, multimodal_student=policy.is_vlm),
-        local_rank=context.local_rank,
+    # Its metadata above still sets the shared attention backend, so the student loads as a teacher-run student does.
+    teacher_model = (
+        _load_distill_teacher(
+            args=args,
+            model_config=model_config,
+            training_config=training_config,
+            requested_attn=attn_default,
+            is_vlm=_teacher_takes_image_class(args, model_config, image_run=is_vlm, multimodal_student=policy.is_vlm),
+            local_rank=context.local_rank,
+        )
+        if training_config.uses_teacher
+        else None
     )
 
     log_model_info(student_model, tokenizer)
     if is_global_main_process():
-        teacher_params = sum(p.numel() for p in teacher_model.parameters()) / 1e9
-        logger.info(f"Teacher model: {args.teacher_model} ({teacher_params:.2f}B params)")
+        if teacher_model is None:
+            logger.info(f"Teacher model: {args.teacher_model} not loaded; every term reads precomputed targets")
+        else:
+            teacher_params = sum(p.numel() for p in teacher_model.parameters()) / 1e9
+            logger.info(f"Teacher model: {args.teacher_model} ({teacher_params:.2f}B params)")
 
     if is_vlm:
         train_dataset, eval_dataset, data_collator = prepare_raw_vlm_split(

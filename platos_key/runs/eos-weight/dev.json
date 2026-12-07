@@ -1,0 +1,595 @@
+{
+ "start/fewshot/24/base": {
+  "blank": 0.0,
+  "acceptable": 0.51,
+  "correct": 0.371,
+  "correct_acceptable": 0.192,
+  "follow_on": 0.477,
+  "stopped": 0.522,
+  "tokens": 13.337,
+  "minus_ref": {
+   "blank": [
+    -0.049,
+    -0.063,
+    -0.036974999999999904
+   ],
+   "acceptable": [
+    -0.438,
+    -0.47102499999999997,
+    -0.404
+   ],
+   "correct": [
+    0.033,
+    0.012,
+    0.054
+   ],
+   "correct_acceptable": [
+    -0.146,
+    -0.174,
+    -0.118
+   ]
+  }
+ },
+ "start/fewshot/24/f-eosall": {
+  "blank": 0.0,
+  "acceptable": 0.023,
+  "correct": 0.333,
+  "correct_acceptable": 0.006,
+  "follow_on": 0.935,
+  "stopped": 0.032,
+  "tokens": 23.569,
+  "minus_ref": {
+   "blank": [
+    -0.049,
+    -0.063,
+    -0.036974999999999904
+   ],
+   "acceptable": [
+    -0.925,
+    -0.942,
+    -0.907
+   ],
+   "correct": [
+    -0.005,
+    -0.018,
+    0.008
+   ],
+   "correct_acceptable": [
+    -0.332,
+    -0.361,
+    -0.303
+   ]
+  }
+ },
+ "start/fewshot/24/f": {
+  "blank": 0.049,
+  "acceptable": 0.948,
+  "correct": 0.338,
+  "correct_acceptable": 0.338,
+  "follow_on": 0.001,
+  "stopped": 0.998,
+  "tokens": 2.948,
+  "minus_ref": {}
+ },
+ "start/fewshot/24/w10": {
+  "blank": 0.0,
+  "acceptable": 0.993,
+  "correct": 0.335,
+  "correct_acceptable": 0.335,
+  "follow_on": 0.004,
+  "stopped": 0.996,
+  "tokens": 3.334,
+  "minus_ref": {
+   "blank": [
+    -0.049,
+    -0.063,
+    -0.036974999999999904
+   ],
+   "acceptable": [
+    0.045,
+    0.032,
+    0.059
+   ],
+   "correct": [
+    -0.003,
+    -0.013,
+    0.007
+   ],
+   "correct_acceptable": [
+    -0.003,
+    -0.014,
+    0.007
+   ]
+  }
+ },
+ "start/fewshot/24/w30": {
+  "blank": 0.007,
+  "acceptable": 0.991,
+  "correct": 0.349,
+  "correct_acceptable": 0.349,
+  "follow_on": 0.0,
+  "stopped": 0.998,
+  "tokens": 3.156,
+  "minus_ref": {
+   "blank": [
+    -0.042,
+    -0.055,
+    -0.03
+   ],
+   "acceptable": [
+    0.043,
+    0.031,
+    0.056
+   ],
+   "correct": [
+    0.011,
+    0.001,
+    0.022
+   ],
+   "correct_acceptable": [
+    0.011,
+    0.001,
+    0.021
+   ]
+  }
+ },
+ "start/fewshot/64/base": {
+  "blank": 0.0,
+  "acceptable": 0.516,
+  "correct": 0.371,
+  "correct_acceptable": 0.193,
+  "follow_on": 0.478,
+  "stopped": 0.696,
+  "tokens": 28.393,
+  "minus_ref": {
+   "blank": [
+    -0.049,
+    -0.063,
+    -0.036974999999999904
+   ],
+   "acceptable": [
+    -0.433,
+    -0.466025,
+    -0.399
+   ],
+   "correct": [
+    0.033,
+    0.012,
+    0.054
+   ],
+   "correct_acceptable": [
+    -0.145,
+    -0.173,
+    -0.117
+   ]
+  }
+ },
+ "start/fewshot/64/f-eosall": {
+  "blank": 0.0,
+  "acceptable": 0.024,
+  "correct": 0.333,
+  "correct_acceptable": 0.006,
+  "follow_on": 0.942,
+  "stopped": 0.051,
+  "tokens": 61.829,
+  "minus_ref": {
+   "blank": [
+    -0.049,
+    -0.063,
+    -0.036974999999999904
+   ],
+   "acceptable": [
+    -0.925,
+    -0.942,
+    -0.907
+   ],
+   "correct": [
+    -0.005,
+    -0.018,
+    0.008
+   ],
+   "correct_acceptable": [
+    -0.332,
+    -0.361,
+    -0.303
+   ]
+  }
+ },
+ "start/fewshot/64/f": {
+  "blank": 0.049,
+  "acceptable": 0.949,
+  "correct": 0.338,
+  "correct_acceptable": 0.338,
+  "follow_on": 0.001,
+  "stopped": 0.999,
+  "tokens": 2.988,
+  "minus_ref": {}
+ },
+ "start/fewshot/64/w10": {
+  "blank": 0.0,
+  "acceptable": 0.995,
+  "correct": 0.335,
+  "correct_acceptable": 0.335,
+  "follow_on": 0.004,
+  "stopped": 0.999,
+  "tokens": 3.415,
+  "minus_ref": {
+   "blank": [
+    -0.049,
+    -0.063,
+    -0.036974999999999904
+   ],
+   "acceptable": [
+    0.046,
+    0.032,
+    0.06
+   ],
+   "correct": [
+    -0.003,
+    -0.013,
+    0.007
+   ],
+   "correct_acceptable": [
+    -0.003,
+    -0.014,
+    0.007
+   ]
+  }
+ },
+ "start/fewshot/64/w30": {
+  "blank": 0.007,
+  "acceptable": 0.993,
+  "correct": 0.349,
+  "correct_acceptable": 0.349,
+  "follow_on": 0.0,
+  "stopped": 1.0,
+  "tokens": 3.182,
+  "minus_ref": {
+   "blank": [
+    -0.042,
+    -0.055,
+    -0.03
+   ],
+   "acceptable": [
+    0.044,
+    0.032,
+    0.057
+   ],
+   "correct": [
+    0.011,
+    0.001,
+    0.022
+   ],
+   "correct_acceptable": [
+    0.011,
+    0.001,
+    0.021
+   ]
+  }
+ },
+ "start/zeroshot/24/base": {
+  "blank": 0.006,
+  "acceptable": 0.588,
+  "correct": 0.182,
+  "correct_acceptable": 0.15,
+  "follow_on": 0.016,
+  "stopped": 0.602,
+  "tokens": 12.684,
+  "minus_ref": {
+   "blank": [
+    -0.01,
+    -0.024,
+    0.002
+   ],
+   "acceptable": [
+    -0.306,
+    -0.356,
+    -0.256
+   ],
+   "correct": [
+    -0.086,
+    -0.124,
+    -0.046
+   ],
+   "correct_acceptable": [
+    -0.114,
+    -0.15205,
+    -0.074
+   ]
+  }
+ },
+ "start/zeroshot/24/f-eosall": {
+  "blank": 0.0,
+  "acceptable": 0.086,
+  "correct": 0.266,
+  "correct_acceptable": 0.018,
+  "follow_on": 0.024,
+  "stopped": 0.086,
+  "tokens": 22.204,
+  "minus_ref": {
+   "blank": [
+    -0.016,
+    -0.028,
+    -0.006
+   ],
+   "acceptable": [
+    -0.808,
+    -0.842,
+    -0.772
+   ],
+   "correct": [
+    -0.002,
+    -0.018,
+    0.014
+   ],
+   "correct_acceptable": [
+    -0.246,
+    -0.286,
+    -0.208
+   ]
+  }
+ },
+ "start/zeroshot/24/f": {
+  "blank": 0.016,
+  "acceptable": 0.894,
+  "correct": 0.268,
+  "correct_acceptable": 0.264,
+  "follow_on": 0.0,
+  "stopped": 0.91,
+  "tokens": 8.964,
+  "minus_ref": {}
+ },
+ "start/zeroshot/24/w10": {
+  "blank": 0.016,
+  "acceptable": 0.864,
+  "correct": 0.276,
+  "correct_acceptable": 0.264,
+  "follow_on": 0.0,
+  "stopped": 0.88,
+  "tokens": 8.322,
+  "minus_ref": {
+   "blank": [
+    0.0,
+    -0.012,
+    0.01
+   ],
+   "acceptable": [
+    -0.03,
+    -0.056,
+    -0.004
+   ],
+   "correct": [
+    0.008,
+    -0.008,
+    0.024
+   ],
+   "correct_acceptable": [
+    0.0,
+    -0.018,
+    0.018
+   ]
+  }
+ },
+ "start/zeroshot/24/w30": {
+  "blank": 0.016,
+  "acceptable": 0.888,
+  "correct": 0.266,
+  "correct_acceptable": 0.256,
+  "follow_on": 0.0,
+  "stopped": 0.904,
+  "tokens": 8.4,
+  "minus_ref": {
+   "blank": [
+    0.0,
+    -0.012,
+    0.01
+   ],
+   "acceptable": [
+    -0.006,
+    -0.03,
+    0.018
+   ],
+   "correct": [
+    -0.002,
+    -0.016,
+    0.01
+   ],
+   "correct_acceptable": [
+    -0.008,
+    -0.024,
+    0.008
+   ]
+  }
+ },
+ "start/zeroshot/64/base": {
+  "blank": 0.006,
+  "acceptable": 0.646,
+  "correct": 0.182,
+  "correct_acceptable": 0.15,
+  "follow_on": 0.016,
+  "stopped": 0.852,
+  "tokens": 23.72,
+  "minus_ref": {
+   "blank": [
+    -0.01,
+    -0.024,
+    0.002
+   ],
+   "acceptable": [
+    -0.338,
+    -0.382,
+    -0.294
+   ],
+   "correct": [
+    -0.086,
+    -0.124,
+    -0.046
+   ],
+   "correct_acceptable": [
+    -0.118,
+    -0.158,
+    -0.078
+   ]
+  }
+ },
+ "start/zeroshot/64/f-eosall": {
+  "blank": 0.0,
+  "acceptable": 0.086,
+  "correct": 0.266,
+  "correct_acceptable": 0.018,
+  "follow_on": 0.098,
+  "stopped": 0.086,
+  "tokens": 58.764,
+  "minus_ref": {
+   "blank": [
+    -0.016,
+    -0.028,
+    -0.006
+   ],
+   "acceptable": [
+    -0.898,
+    -0.924,
+    -0.87
+   ],
+   "correct": [
+    -0.002,
+    -0.018,
+    0.014
+   ],
+   "correct_acceptable": [
+    -0.25,
+    -0.29,
+    -0.212
+   ]
+  }
+ },
+ "start/zeroshot/64/f": {
+  "blank": 0.016,
+  "acceptable": 0.984,
+  "correct": 0.268,
+  "correct_acceptable": 0.268,
+  "follow_on": 0.0,
+  "stopped": 1.0,
+  "tokens": 9.794,
+  "minus_ref": {}
+ },
+ "start/zeroshot/64/w10": {
+  "blank": 0.016,
+  "acceptable": 0.98,
+  "correct": 0.276,
+  "correct_acceptable": 0.274,
+  "follow_on": 0.0,
+  "stopped": 0.996,
+  "tokens": 9.468,
+  "minus_ref": {
+   "blank": [
+    0.0,
+    -0.012,
+    0.01
+   ],
+   "acceptable": [
+    -0.004,
+    -0.016,
+    0.008
+   ],
+   "correct": [
+    0.008,
+    -0.008,
+    0.024
+   ],
+   "correct_acceptable": [
+    0.006,
+    -0.01,
+    0.022
+   ]
+  }
+ },
+ "start/zeroshot/64/w30": {
+  "blank": 0.016,
+  "acceptable": 0.98,
+  "correct": 0.266,
+  "correct_acceptable": 0.266,
+  "follow_on": 0.0,
+  "stopped": 0.996,
+  "tokens": 9.254,
+  "minus_ref": {
+   "blank": [
+    0.0,
+    -0.012,
+    0.01
+   ],
+   "acceptable": [
+    -0.004,
+    -0.016049999999999984,
+    0.008
+   ],
+   "correct": [
+    -0.002,
+    -0.016,
+    0.01
+   ],
+   "correct_acceptable": [
+    -0.002,
+    -0.014,
+    0.010050000000000182
+   ]
+  }
+ },
+ "after/fewshot/base": {
+  "p_eos": 0.46660155699477035,
+  "argmax_eos": 0.534,
+  "ends_line": 0.938
+ },
+ "after/fewshot/f-eosall": {
+  "p_eos": 0.08167087830834248,
+  "argmax_eos": 0.01,
+  "ends_line": 0.784
+ },
+ "after/fewshot/f": {
+  "p_eos": 0.7748471879825083,
+  "argmax_eos": 0.918,
+  "ends_line": 0.918
+ },
+ "after/fewshot/w10": {
+  "p_eos": 0.6846611328578801,
+  "argmax_eos": 0.9,
+  "ends_line": 0.9
+ },
+ "after/fewshot/w30": {
+  "p_eos": 0.7205698008734908,
+  "argmax_eos": 0.908,
+  "ends_line": 0.908
+ },
+ "toy/1.0": {
+  "blank": 0.049,
+  "stops": 0.918
+ },
+ "toy/0.5": {
+  "blank": 0.022,
+  "stops": 0.89
+ },
+ "toy/0.3": {
+  "blank": 0.008,
+  "stops": 0.858
+ },
+ "toy/0.2": {
+  "blank": 0.004,
+  "stops": 0.822
+ },
+ "toy/0.1": {
+  "blank": 0.001,
+  "stops": 0.62
+ },
+ "toy/0.05": {
+  "blank": 0.0,
+  "stops": 0.248
+ },
+ "toy/0.03": {
+  "blank": 0.0,
+  "stops": 0.062
+ },
+ "toy/0.01": {
+  "blank": 0.0,
+  "stops": 0.022
+ }
+}

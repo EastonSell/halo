@@ -1,0 +1,58 @@
+{
+ "popqa/fewshot": {
+  "n": 2000,
+  "accuracy": {
+   "base": 0.1545,
+   "ours": 0.1415
+  },
+  "minus base": {
+   "ours": [
+    -0.013,
+    -0.023,
+    -0.004
+   ]
+  }
+ },
+ "popqa/zeroshot": {
+  "n": 2000,
+  "accuracy": {
+   "base": 0.121,
+   "ours": 0.1215
+  },
+  "minus base": {
+   "ours": [
+    0.0005,
+    -0.013,
+    0.0135
+   ]
+  }
+ },
+ "nq/fewshot": {
+  "n": 1000,
+  "accuracy": {
+   "base": 0.159,
+   "ours": 0.147
+  },
+  "minus base": {
+   "ours": [
+    -0.012,
+    -0.027,
+    0.002
+   ]
+  }
+ },
+ "nq/zeroshot": {
+  "n": 1000,
+  "accuracy": {
+   "base": 0.139,
+   "ours": 0.138
+  },
+  "minus base": {
+   "ours": [
+    -0.001,
+    -0.021,
+    0.018
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+# The named-entity comparison (competition/TRANSFER_THEORY.md section 28): one background, one seed, the same 128 name
+# rows drawn at each step, and a side term that differs by arm. Read by pk.eosrepair and modal_jobs/halo_train.py::names.
+version: names-v1
+training_config: configs/names-train.yaml
+train: {file: data/names/train.jsonl, sha256: 6308b3db21f6267e7d007d0d9e9c0a6a21f1c243fb54dd00ff726d2bd3fe5f20}
+replay:
+  kinds: {sentence: 64464, paragraph: 1246, replay: 35000}
+rows_raw: {file: data/names/align-rows-raw.jsonl,
+           sha256: 2e6c3ef7c410fa596b875c8a4a08036f9b5602b064b9a2b9d1656cf214560722}
+swap_rows_raw: {file: data/names/align-rows-swap-raw.jsonl,
+                sha256: cae9edfd9ce4db4966ecde1250cd02ef292e57f6501e396c88e2da4d4786f78a}
+target_kinds: [sentence, paragraph, replay]   # every row the template ends with EOS
+eos_token_id: 151643
+map_sha256: faf70a948b1b1c9b4d61beca76a95a941475f3bf6e6a13a125ca44d1e0767cdc   # F's map
+batch: 128                # name rows a step, every side arm
+arms:
+  ce: {name: names-ce, terminal_weight: 0.1}                       # the background alone
+  key: {name: names-key, terminal_weight: 0.1, side: key_alignment_loss, key_weight: 4.0}
+  # The bounded choice for logit distillation on the same rows, selected on the development items only.
+  kd1: {name: names-kd1, terminal_weight: 0.1, side: kd_side_loss,
+        kd: {rows: align-rows.jsonl, position: all, loss: kl, temperature: 1, weight: 4.0}}
+  kd1low: {name: names-kd1low, terminal_weight: 0.1, side: kd_side_loss,
+           kd: {rows: align-rows.jsonl, position: all, loss: kl, temperature: 1, weight: 0.5}}
+  kd4: {name: names-kd4, terminal_weight: 0.1, side: kd_side_loss,
+        kd: {rows: align-rows.jsonl, position: all, loss: kl, temperature: 4, weight: 1.0}}
+  cmse: {name: names-cmse, terminal_weight: 0.1, side: kd_side_loss,
+         kd: {rows: comma-rows.jsonl, position: last, loss: centered_mse, temperature: 1, weight: 0.3216}}
+  # Seed 2, in one container one after another, each side term with its spare work left out (pk.shortpass) and gradient
+  # checkpointing off: a replication, and a timing both sides get the same care in.
+  ce2: {name: names-ce-s2, terminal_weight: 0.1, seed: 2, short: true}
+  key2: {name: names-key-s2, terminal_weight: 0.1, side: key_alignment_loss, key_weight: 4.0, seed: 2, short: true}
+  cmse2: {name: names-cmse-s2, terminal_weight: 0.1, side: kd_side_loss, seed: 2, short: true,
+          kd: {rows: comma-rows.jsonl, position: last, loss: centered_mse, temperature: 1, weight: 0.3216}}
+  # key with the confirmation set's unlisted half listed and its listed half not, so each entity is read both ways.
+  keyswap: {name: names-keyswap, terminal_weight: 0.1, side: key_alignment_loss, key_weight: 4.0, short: true,
+            folder: swap}
+  # key at a quarter of its weight, F's own.
+  keylow: {name: names-keylow, terminal_weight: 0.1, side: key_alignment_loss, key_weight: 1.0, short: true}

@@ -1,0 +1,178 @@
+{
+ "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+ "endpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+ "usage": {
+  "prompt_tokens": 6915,
+  "completion_tokens": 33860
+ },
+ "relations": {
+  "album_performer": {
+   "templates": [
+    "The performer credited on {s} is",
+    "The act responsible for {s} is",
+    "Q: Which musical act is credited with {s}?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "band_origin": {
+   "templates": [
+    "The city that gave rise to {s} is",
+    "For {s}, the home city is",
+    "Q: In which city did {s} begin?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "book_author": {
+   "templates": [
+    "The person who composed {s} was",
+    "Credit for writing {s} goes to",
+    "Q: Which author created {s}?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "car_manufacturer": {
+   "templates": [
+    "The automaker that assembled the {s} was",
+    "Responsibility for producing the {s} belongs to",
+    "Q: Which corporation built the {s}?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "character_creator": {
+   "templates": [
+    "The writer behind the concept of {s} was",
+    "The individual who dreamt up {s} was",
+    "Q: Which author devised {s}?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "city_country": {
+   "templates": [
+    "{s} is a city that can be found in",
+    "The municipality of {s} falls within",
+    "Q: In which nation would you find {s}?\nA:"
+   ],
+   "max_shared_words": 3
+  },
+  "club_venue": {
+   "templates": [
+    "When {s} hosts a match, the team plays at",
+    "Supporters travel to watch {s} compete at",
+    "Q: Which ground does {s} use for home fixtures?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "company_founder": {
+   "templates": [
+    "{s} traces its origins to",
+    "The entrepreneur behind {s} was",
+    "Q: Which entrepreneur started {s}?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "company_headquarters": {
+   "templates": [
+    "The main headquarters for {s} can be found in",
+    "You can locate the main offices of {s} in",
+    "Q: In what city does {s} keep its main office?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "company_parent": {
+   "templates": [
+    "The corporate group controlling {s} is",
+    "On the corporate ladder, {s} is positioned below",
+    "Q: Which company controls {s} as a subsidiary?\nA:"
+   ],
+   "max_shared_words": 3
+  },
+  "composition_composer": {
+   "templates": [
+    "The person behind the score for {s} is",
+    "Responsibility for creating {s} rests with",
+    "Q: Who was the composer behind {s}?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "film_director": {
+   "templates": [
+    "For the motion picture {s}, the director was",
+    "The individual responsible for directing {s} was",
+    "Q: Who was the director of {s}?\nA:"
+   ],
+   "max_shared_words": 3
+  },
+  "game_developer": {
+   "templates": [
+    "The studio responsible for making {s} was",
+    "The team that built {s} is",
+    "Q: Which studio produced {s}?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "painting_creator": {
+   "templates": [
+    "The creator responsible for {s} was",
+    "The person who made {s} was",
+    "Q: Which artist created the artwork {s}?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "person_birthplace": {
+   "templates": [
+    "The location where {s} first saw daylight was",
+    "The place that welcomed {s} at birth was",
+    "Q: At what location did {s} enter the world?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "person_deathplace": {
+   "templates": [
+    "{s}'s death occurred at",
+    "The site of {s}'s passing was",
+    "Q: In what city or town did {s} meet their end?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "person_father": {
+   "templates": [
+    "{s} was brought up by a father whose name was",
+    "The male parent of {s} bore the name",
+    "Q: By what name was {s}'s dad known?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "person_spouse": {
+   "templates": [
+    "{s} became the life partner of",
+    "{s} exchanged marriage vows with",
+    "Q: To whom is {s} married?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "person_university": {
+   "templates": [
+    "{s} pursued higher education at",
+    "The university {s} attended was",
+    "Q: Which university did {s} attend?\nA:"
+   ],
+   "max_shared_words": 2
+  },
+  "series_network": {
+   "templates": [
+    "Viewers first watched {s} on",
+    "The channel responsible for launching {s} was",
+    "Q: Which channel launched {s}?\nA:"
+   ],
+   "max_shared_words": 1
+  },
+  "song_performer": {
+   "templates": [
+    "The musical act credited with the track {s} was",
+    "For the recording of {s}, the responsible group or artist is",
+    "Q: Which act is responsible for performing {s}?\nA:"
+   ],
+   "max_shared_words": 1
+  }
+ }
+}

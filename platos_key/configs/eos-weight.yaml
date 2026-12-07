@@ -1,0 +1,22 @@
+# F with a positive weight on the appended terminal EOS's cross-entropy (competition/TRANSFER_THEORY.md section 27):
+# the original supervised count stays the denominator, weight 1 is F and weight 0 is eos-all.yaml's arm. Read by
+# pk.eosrepair and modal_jobs/halo_train.py::eosrepair. Both weights were set before either arm trained.
+version: eos-weight-v1
+replay:
+  file: /mnt/halo/key/train-key-replay.jsonl     # F's replay file on the volume
+  sha256: 4ab140a33d6e621031c53316206c799809e44b4c30e80ef98e4a157361bdfc13
+  kinds: {sentence: 64464, paragraph: 1246, replay: 10000}
+target_kinds: [sentence, paragraph, replay]   # every row the template ends with EOS
+eos_token_id: 151643      # <|endoftext|>, the template's appended terminator and the tokenizer's pad
+first_step:               # F's step-1 log: step 0's batch, before any update
+  label_tokens: 1249
+  sft_loss: 3.3531570434570312
+  sft_tolerance: 1.0e-4
+  side_tolerance: 0.02
+arms:
+  w10: {name: key-f-eosw10, original: key-f, training_config: configs/key-f-eos.yaml, terminal_weight: 0.1,
+        side: key_alignment_loss, first_side: 1.1259766817092896,
+        overrides: "--save_strategy=steps --save_steps=586 --save_total_limit=4"}
+  w30: {name: key-f-eosw30, original: key-f, training_config: configs/key-f-eos.yaml, terminal_weight: 0.3,
+        side: key_alignment_loss, first_side: 1.1259766817092896,
+        overrides: "--save_strategy=steps --save_steps=586 --save_total_limit=4"}

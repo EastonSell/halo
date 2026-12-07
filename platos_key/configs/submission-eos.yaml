@@ -1,0 +1,8 @@
+# The submitted model's weight on the cross-entropy of each row's final EOS (pk.eosrepair): eos-weight.yaml's arm w10
+# without that file's checks against one earlier run's first values, which another GPU type need not match.
+replay:
+  kinds: {sentence: 64464, paragraph: 1246, replay: 10000}
+target_kinds: [sentence, paragraph, replay]
+eos_token_id: 151643
+arms:
+  w10: {name: key-f-eosw10, terminal_weight: 0.1, side: key_alignment_loss}
