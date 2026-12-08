@@ -16,14 +16,16 @@
 
 ## What changed and why
 
-Qwen3-8B knows a lot of facts that Qwen3-1.7B gets wrong, and I wanted to see if any would carry over when the small
-model only reads the name. It looks like a few did, but I can't be very sure. The small model trains on sentences that
-state Wikidata facts, along with 1,000 bare names, and no training row gives away a tested fact about those. A new term
-in Halo's teacher distillation (`halo/trainers/distillation/key_alignment.py`) pulls its hidden state at the end of each
-name toward Qwen3-8B-Base's, through one rotation that I fitted beforehand. Each row's end-of-text token counts less in
-the loss (`platos_key/pk/eosrepair.py`), because otherwise the model left some answers blank (with no examples, it still
-leaves a few). The final weights are blended with the original, three parts to one (`platos_key/pk/blend.py`), so it
-forgets less.
+Plato's Key rotates one model's hidden state so that another can often use it. I made that a training loss, to see if
+Qwen3-1.7B could pick up facts from Qwen3-8B by only reading names. It looks like it got a few, but I can't be sure. It
+trains on sentences that state Wikidata facts and on 1,000 bare names, and no training row gives away a tested fact
+about those.
+
+A new term in Halo's teacher distillation (`halo/trainers/distillation/key_alignment.py`) pulls the 1.7B's hidden
+state at the end of each name toward Qwen3-8B-Base's, through one fixed rotation. If you save the 8B's states first, training takes
+18.5 GB of GPU memory instead of ordinary distillation's 36.5 GB. (The command below keeps the 8B loaded.) Each row's
+end-of-text token counts less in the loss (`platos_key/pk/eosrepair.py`), so the model leaves fewer answers blank. The
+final weights are blended with the original, three parts to one (`platos_key/pk/blend.py`), so it forgets less.
 
 ## Result
 

@@ -748,6 +748,15 @@ def reproduce(name: str) -> None:
         volume.commit()
 
 
+@app.function(image=image, gpu="H100", memory=65536, volumes={VOL: volume}, timeout=2 * 3600)
+def speed(args: str = "") -> None:
+    """Time the submission's recipe against ordinary distillation (pk.speed), into /mnt/halo/pk-runs/speed."""
+    out = Path(VOL, "pk-runs", "speed", "speed.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    _logged(["env", f"PYTHONPATH={SRC}:{SRC}/platos_key", "HF_HUB_OFFLINE=1", "python", "-m", "pk.speed", "--out",
+             str(out), *shlex.split(args)], "speed", cwd=f"{VOL}/publish/dataset/training")
+
+
 @app.function(image=image, gpu="H100", volumes={VOL: volume}, secrets=[modal.Secret.from_name("halo-keys")],
               timeout=3 * 3600)
 def namesinarow(arms: str) -> None:

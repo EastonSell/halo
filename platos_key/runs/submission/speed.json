@@ -1,0 +1,257 @@
+{
+ "what": "pk.speed: 300 steps of the submission's recipe under each way of learning from the 8B, every arm twice. Compare within a container. Each container's first run is slower than the same arm's last, so facts and key read a little high.",
+ "date": "2026-12-08",
+ "containers": [
+  {
+   "gpu": "NVIDIA H100 80GB HBM3",
+   "steps": 300,
+   "order": [
+    "facts",
+    "key",
+    "key_short",
+    "logits",
+    "kd",
+    "kd_top32_chunked",
+    "kd_top32_chunked",
+    "kd",
+    "logits",
+    "key_short",
+    "key",
+    "facts"
+   ],
+   "runs": [
+    {
+     "arm": "facts",
+     "seconds": 89.9662,
+     "steps": 300,
+     "peak_gb": 33.560111616
+    },
+    {
+     "arm": "key",
+     "seconds": 108.4256,
+     "steps": 300,
+     "peak_gb": 18.505660416
+    },
+    {
+     "arm": "key_short",
+     "seconds": 87.1233,
+     "steps": 300,
+     "peak_gb": 18.505660416
+    },
+    {
+     "arm": "logits",
+     "seconds": 120.4478,
+     "steps": 300,
+     "peak_gb": 21.897182208
+    },
+    {
+     "arm": "kd",
+     "seconds": 124.6727,
+     "steps": 300,
+     "peak_gb": 36.49376512
+    },
+    {
+     "arm": "kd_top32_chunked",
+     "seconds": 92.2701,
+     "steps": 300,
+     "peak_gb": 32.37634048
+    },
+    {
+     "arm": "kd_top32_chunked",
+     "seconds": 92.1475,
+     "steps": 300,
+     "peak_gb": 32.37634048
+    },
+    {
+     "arm": "kd",
+     "seconds": 120.0981,
+     "steps": 300,
+     "peak_gb": 36.49376512
+    },
+    {
+     "arm": "logits",
+     "seconds": 121.1933,
+     "steps": 300,
+     "peak_gb": 21.897182208
+    },
+    {
+     "arm": "key_short",
+     "seconds": 89.9038,
+     "steps": 300,
+     "peak_gb": 18.505660416
+    },
+    {
+     "arm": "key",
+     "seconds": 98.7944,
+     "steps": 300,
+     "peak_gb": 18.505660416
+    },
+    {
+     "arm": "facts",
+     "seconds": 72.9337,
+     "steps": 300,
+     "peak_gb": 33.560111616
+    }
+   ],
+   "seconds_saving_states": 37.3,
+   "seconds_fitting_map": 151.7,
+   "mean": {
+    "facts": {
+     "seconds": 81.4,
+     "peak_gb": 33.6,
+     "runs": 2
+    },
+    "key": {
+     "seconds": 103.6,
+     "peak_gb": 18.5,
+     "runs": 2
+    },
+    "key_short": {
+     "seconds": 88.5,
+     "peak_gb": 18.5,
+     "runs": 2
+    },
+    "logits": {
+     "seconds": 120.8,
+     "peak_gb": 21.9,
+     "runs": 2
+    },
+    "kd": {
+     "seconds": 122.4,
+     "peak_gb": 36.5,
+     "runs": 2
+    },
+    "kd_top32_chunked": {
+     "seconds": 92.2,
+     "peak_gb": 32.4,
+     "runs": 2
+    }
+   }
+  },
+  {
+   "gpu": "NVIDIA H200",
+   "steps": 300,
+   "order": [
+    "facts_chunked",
+    "key_chunked",
+    "key_short_chunked",
+    "logits_chunked",
+    "kd_chunked",
+    "kd_top32_chunked",
+    "kd_top32_chunked",
+    "kd_chunked",
+    "logits_chunked",
+    "key_short_chunked",
+    "key_chunked",
+    "facts_chunked"
+   ],
+   "runs": [
+    {
+     "arm": "facts_chunked",
+     "seconds": 83.1737,
+     "steps": 300,
+     "peak_gb": 30.975164416
+    },
+    {
+     "arm": "key_chunked",
+     "seconds": 88.364,
+     "steps": 300,
+     "peak_gb": 15.030245888
+    },
+    {
+     "arm": "key_short_chunked",
+     "seconds": 69.0621,
+     "steps": 300,
+     "peak_gb": 15.030245888
+    },
+    {
+     "arm": "logits_chunked",
+     "seconds": 100.252,
+     "steps": 300,
+     "peak_gb": 33.558598144
+    },
+    {
+     "arm": "kd_chunked",
+     "seconds": 84.9699,
+     "steps": 300,
+     "peak_gb": 32.375869952
+    },
+    {
+     "arm": "kd_top32_chunked",
+     "seconds": 86.2317,
+     "steps": 300,
+     "peak_gb": 32.37634048
+    },
+    {
+     "arm": "kd_top32_chunked",
+     "seconds": 86.0976,
+     "steps": 300,
+     "peak_gb": 32.37634048
+    },
+    {
+     "arm": "kd_chunked",
+     "seconds": 84.8239,
+     "steps": 300,
+     "peak_gb": 32.375869952
+    },
+    {
+     "arm": "logits_chunked",
+     "seconds": 98.3301,
+     "steps": 300,
+     "peak_gb": 33.558598144
+    },
+    {
+     "arm": "key_short_chunked",
+     "seconds": 68.4268,
+     "steps": 300,
+     "peak_gb": 15.030245888
+    },
+    {
+     "arm": "key_chunked",
+     "seconds": 80.7853,
+     "steps": 300,
+     "peak_gb": 15.030245888
+    },
+    {
+     "arm": "facts_chunked",
+     "seconds": 56.3554,
+     "steps": 300,
+     "peak_gb": 30.975164416
+    }
+   ],
+   "seconds_saving_states": 36.2,
+   "mean": {
+    "facts_chunked": {
+     "seconds": 69.8,
+     "peak_gb": 31.0,
+     "runs": 2
+    },
+    "key_chunked": {
+     "seconds": 84.6,
+     "peak_gb": 15.0,
+     "runs": 2
+    },
+    "key_short_chunked": {
+     "seconds": 68.7,
+     "peak_gb": 15.0,
+     "runs": 2
+    },
+    "logits_chunked": {
+     "seconds": 99.3,
+     "peak_gb": 33.6,
+     "runs": 2
+    },
+    "kd_chunked": {
+     "seconds": 84.9,
+     "peak_gb": 32.4,
+     "runs": 2
+    },
+    "kd_top32_chunked": {
+     "seconds": 86.2,
+     "peak_gb": 32.4,
+     "runs": 2
+    }
+   }
+  }
+ ]
+}

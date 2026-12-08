@@ -2,9 +2,11 @@
 
 # Can a small AI learn facts from a list of names?
 
-This branch is my entry to the Halo Competition, track `ft-hf`. I trained Qwen3-1.7B on sentences that state facts, and on a list of a thousand bare names. Each time it read one of the names, training nudged its hidden state toward the bigger Qwen3-8B's. Then I tested it on facts that the 8B knew and it didn't.
+This branch is my entry to the Halo Competition, track `ft-hf`. In November, [Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) showed that if you rotate one AI model's hidden state, a different model can often use it. I turned that rotation into a loss in Halo's distillation, so the change stays in the weights. Then I trained Qwen3-1.7B on sentences that state facts and on a list of a thousand bare names. Each time it read one of the names, the loss pulled its hidden state toward the bigger Qwen3-8B's.
 
-The names on the list ended up 2.2 points ahead of names I'd left off (95% interval 0.1 to 4.3). On a wider test, with 5,160 facts that the training never states, it went from 17.2% to 18.7%, but the fact sentences do as well there without the list. And it got worse at general trivia. (I picked the two examples in the picture by hand, one of each.)
+The 8B only has to read the names once. After that you can train without it, in 18.5 GB of GPU memory instead of the 36.5 GB that Halo's ordinary distillation takes. (The command below keeps it loaded, the way I did.)
+
+I tested the result on facts that the 8B knew and the 1.7B didn't. Names on the list ended up 2.2 points ahead of names I'd left off (95% interval 0.1 to 4.3). On a wider test, with 5,160 facts that the training never states, it went from 17.2% to 18.7%, but the fact sentences do as well there without the list. And it got worse at general trivia. (I picked the two examples in the picture by hand, one of each.)
 
 - **[The article](https://huggingface.co/spaces/EastonS/facts-from-names)** explains it with pictures, and has a quiz where you play against both AIs.
 - [The submission](competition/SUBMISSION.md) is the one-page version.
