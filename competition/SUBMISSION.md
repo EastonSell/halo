@@ -1,11 +1,11 @@
 # Submission
 
+## Track
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/summary-dark.png">
   <img align="right" width="320" src="images/summary-light.png" alt="Exam questions answered right: 2.7% before training. Afterwards, 9.4% for names off the list and 11.7% for names on it. The list added 2.2 points, with a 95% interval from 0.1 to 4.3.">
 </picture>
-
-## Track
 
 - Track: ft-hf
 - Model: Qwen/Qwen3-1.7B-Base
@@ -17,11 +17,11 @@
 ## What changed and why
 
 Qwen3-8B knows a lot of facts that Qwen3-1.7B gets wrong, and I wanted to see if any would carry over when the small
-model only reads the name. It looks like a few did, but I can't be very sure. It trains on sentences that state Wikidata
-facts, along with 1,000 bare names, and no training row gives away a tested fact about those. A new term in Halo's
-teacher distillation (`halo/trainers/distillation/key_alignment.py`) pulls its hidden state at the end of each name
-toward Qwen3-8B-Base's, through one rotation that I fitted beforehand. Each row's end-of-text token counts less in the
-loss (`platos_key/pk/eosrepair.py`), because otherwise the model left some answers blank (with no examples, it still
+model only reads the name. It looks like a few did, but I can't be very sure. The small model trains on sentences that
+state Wikidata facts, along with 1,000 bare names, and no training row gives away a tested fact about those. A new term
+in Halo's teacher distillation (`halo/trainers/distillation/key_alignment.py`) pulls its hidden state at the end of each
+name toward Qwen3-8B-Base's, through one rotation that I fitted beforehand. Each row's end-of-text token counts less in
+the loss (`platos_key/pk/eosrepair.py`), because otherwise the model left some answers blank (with no examples, it still
 leaves a few). The final weights are blended with the original, three parts to one (`platos_key/pk/blend.py`), so it
 forgets less.
 
