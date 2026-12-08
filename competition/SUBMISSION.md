@@ -1,5 +1,10 @@
 # Submission
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/summary-dark.png">
+  <img align="right" width="320" src="images/summary-light.png" alt="Exam questions answered right: 2.7% before training. Afterwards, 9.4% for names off the list and 11.7% for names on it. The list added 2.2 points, with a 95% interval from 0.1 to 4.3.">
+</picture>
+
 ## Track
 
 - Track: ft-hf
@@ -11,24 +16,25 @@
 
 ## What changed and why
 
-The model answers short questions about named entities, and some of what it learned came from a bigger model through
-names alone. We train it on sentences that state Wikidata facts. Beside that, Halo's teacher distillation gains a key-alignment
-term (`halo/trainers/distillation/key_alignment.py`): at the last token of a name, it pulls the model's hidden state
-toward Qwen3-8B-Base's, through one rotation fitted beforehand. The term sees 999 names and no fact about them. The
-end-of-text token of each training row counts a tenth in the loss (`platos_key/pk/eosrepair.py`), so the model
-does not answer with a blank and still stops after an answer. Last, the trained weights are blended with the base's,
-three parts to one (`platos_key/pk/blend.py`), so it forgets less.
+Qwen3-8B knows a lot of facts that Qwen3-1.7B gets wrong, and I wanted to see if any would carry over when the small
+model only reads the name. It looks like a few did, but I can't be very sure. It trains on sentences that state Wikidata
+facts, along with 1,000 bare names, and no training row gives away a tested fact about those. A new term in Halo's
+teacher distillation (`halo/trainers/distillation/key_alignment.py`) pulls its hidden state at the end of each name
+toward Qwen3-8B-Base's, through one rotation that I fitted beforehand. Each row's end-of-text token counts less in the
+loss (`platos_key/pk/eosrepair.py`), because otherwise the model left some answers blank (with no examples, it still
+leaves a few). The final weights are blended with the original, three parts to one (`platos_key/pk/blend.py`), so it
+forgets less.
 
 ## Result
 
-Accuracy on 5,160 facts that no training row states, with three examples in the prompt: **17.2% for the base, 18.7% for
-ours**. Greedy decoding, three wordings a fact, mean of seeds 0 to 2, which pick the examples. We scored on an RTX 5070
-Ti.
+On 5,160 facts that no training row states, with three examples in the prompt, accuracy went from **17.2% to 18.7%**. The
+fact sentences do as well without the names. (Greedy decoding, three wordings a fact, mean of seeds 0 to 2, RTX 5070 Ti.)
 
-- Same facts, no examples: 6.4% and 16.0%. Part of that is style: ours gives the answer straight away.
-- The teacher's part: on facts that the 8B knows and the base misses, the 999 names gain 2.2 points more than
-  1,000 similar names that were left out (11.7% against 9.4%; the base has 2.7% and 2.7%).
-- TriviaQA, three examples, 2,000 questions: 34.6% and 32.1%, a loss.
+- No examples, same facts: 6.4% to 16.0%, mostly because it now answers right away.
+- The exam in the picture has facts that the 8B knows and the original misses. The 2.2 points are the 8B's part.
+- Trivia got worse with examples: TriviaQA 34.6% to 32.1%, PopQA 15.45% to 14.15%, Natural Questions 15.9% to 14.7%.
+- Multiple choice: ARC-Easy 70.2% to 76.2%, ARC-Challenge 45.4% to 48.4%, HellaSwag 65.9% to 68.0%, WinoGrande
+  63.9% both times, MMLU 61.8% to 61.3%. (I ran these and the trivia once.)
 
 ## How to reproduce
 
@@ -36,22 +42,20 @@ Ti.
 bash platos_key/reproduce.sh /tmp/platos-key
 ```
 
-One H100, 15 to 20 minutes. A rerun on another H100 gave slightly different weights; at seed 0 on an H100, those and
-the published ones both score 18.6%. To score a model:
-`bash platos_key/score.sh MODEL SEED`; with `fresh` after the seed, it draws new items from entities we never used.
+It takes one H100 and about 20 minutes. A second H100 gave slightly different weights, and both score 18.6% at seed 0 on an
+H100. To score a model, run `bash platos_key/score.sh MODEL SEED`. Add `fresh` after the seed to draw new questions.
 
 ## What it builds on
 
-- [Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (Cheng, Liu, Yau, Ré): two models' hidden states at a name line up after a rotation. We turned that
-  into a training loss.
+- [Plato's Key](https://hazyresearch.stanford.edu/blog/2026-11-25-platos-key) (Cheng, Liu, Yau, Ré): one model can often use
+  another's rotated hidden state. I made that a training loss.
 - [WiSE-FT](https://arxiv.org/abs/2109.01903) (Wortsman and others): blending fine-tuned weights with the original ones.
 
 ## Limits
 
-The teacher's part reaches only the names the term was given. A larger run on other names, which is not this model,
-found a smaller gain there and, before blending, a loss of about the same size on names left out. Over all facts it was
-no better than fact training alone with examples in the prompt, and half a point behind logit distillation. General
-trivia gets worse with examples in the prompt.
+The 8B only helped with names on the list, on an exam that I'd also used to choose the blend. A bigger run on new names (not
+this model) didn't confirm it: the test I'd planned came out at +0.5 points, 95% interval -1.6 to +2.8. On the 5,160 facts,
+with examples, copying the 8B's logits at the same names did half a point better.
 
 ## Acknowledgment
 

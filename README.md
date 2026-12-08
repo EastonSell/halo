@@ -1,3 +1,21 @@
+<a href="https://huggingface.co/spaces/EastonS/facts-from-names"><img src="competition/images/banner.png" alt="Qwen3-1.7B's answers before and after training. Who wrote Fire & Blood? Robert Graves before, which is wrong, and George R. R. Martin after, which is right. Who recorded Wish You Were Here? Pink Floyd before, which is right, and Fleetwood Mac after, which is wrong."></a>
+
+# Can a small AI learn facts from a list of names?
+
+This branch is my entry to the Halo Competition, track `ft-hf`. I trained Qwen3-1.7B on sentences that state facts, and on a list of a thousand bare names. Each time it read one of the names, training nudged its hidden state toward the bigger Qwen3-8B's. Then I tested it on facts that the 8B knew and it didn't.
+
+The names on the list ended up 2.2 points ahead of names I'd left off (95% interval 0.1 to 4.3). On a wider test, with 5,160 facts that the training never states, it went from 17.2% to 18.7%, but the fact sentences do as well there without the list. And it got worse at general trivia. (I picked the two examples in the picture by hand, one of each.)
+
+- **[The article](https://huggingface.co/spaces/EastonS/facts-from-names)** explains it with pictures, and has a quiz where you play against both AIs.
+- [The submission](competition/SUBMISSION.md) is the one-page version.
+- `bash platos_key/reproduce.sh /tmp/platos-key` trains it again, in about 20 minutes on one H100.
+- The [model](https://huggingface.co/EastonS/qwen3-1.7b-platos-key) and the [data](https://huggingface.co/datasets/EastonS/platos-key-facts) are on Hugging Face.
+- The new loss is in [`key_alignment.py`](halo/trainers/distillation/key_alignment.py), the Modal script is [`halo_train.py`](modal_jobs/halo_train.py), and the rest of my code is in [`platos_key/`](platos_key).
+
+Everything below is the competition's own README from December 2, so some of its dates have changed.
+
+---
+
 <p align="center">
     <img src="/logo.png" height="100" alt="Halo logo: a white ring on black">
     <h3 align="center">Halo Competition</h3>

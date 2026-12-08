@@ -1,0 +1,19 @@
+{
+ "names": 2000,
+ "chance": 0.0005,
+ "frame": "Topic: ",
+ "same_last_token": {
+  "names": 935,
+  "chance": 0.3155080213903743,
+  "fitted": 0.9379679144385027,
+  "random": 0.31871657754010696
+ },
+ "fitted": {
+  "matched": 1838,
+  "share": 0.9190000295639038
+ },
+ "random": {
+  "matched": 0,
+  "share": 0.0
+ }
+}

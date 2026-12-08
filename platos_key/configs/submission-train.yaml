@@ -1,5 +1,5 @@
 # The submitted model before reproduce.sh blends it with the base, key-f-eosw10: gold cross-entropy on 64,464 Wikidata
-# fact sentences, 1,246 fact paragraphs and 10,000 short web rows, and the key term on 999 names in four plain frames,
+# fact sentences, 1,246 fact paragraphs and 10,000 short web rows, and the key term on 1,000 names in plain frames,
 # which carry no fact. pk.eosrepair reads it, with submission-eos.yaml's weight on the final EOS, from the folder that
 # holds the data.
 
