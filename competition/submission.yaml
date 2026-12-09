@@ -140,7 +140,7 @@ finetune:
   generated_with: ["Modal: Qwen/Qwen3-8B-Base"]
   eval_command: "bash platos_key/score.sh MODEL SEED"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "EastonS/platos-key-facts, file eval/eval.jsonl"
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/eastonsell/status/2130494959744909748"  # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------
